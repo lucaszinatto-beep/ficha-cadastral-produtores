@@ -35,3 +35,19 @@ Republicar a cópia de `C:\Projetos\backup_r1_edge_functions_2026-12-04` com `su
 ## Histórico
 
 Sem push forçado, rebase, amend ou squash. Tags anotadas: `seguranca/r1-antes-2026-12-04` (`1f5d1fd`) e `seguranca/r1-producao-2026-12-04` (`46c04a9`).
+
+## Cópia selada — Cópia selada do histórico (04/12/2026 09:06)
+
+Os repositórios privados não têm bloqueio de push forçado no plano atual do GitHub (rulesets não são aplicados em repositório privado), por isso foi gerada uma cópia local selada do histórico completo, para análise e para comprovar o estado original caso o histórico remoto seja alterado.
+
+| Arquivo (em `C:\Projetos\backup_historico_2026-12-04`, somente leitura) | Conteúdo | SHA-256 |
+|---|---|---|
+| `central-frango-forte_projetos-teste.bundle` | Central: 322 commits, todas as branches e tags, `main` em `c3bd7cf` | `4a6eb03382073105d84f3ade9b335d18e7451ab3825f4107fdc546c78232c1ed` |
+| `ficha-cadastral-produtores.bundle` | Ficha: 35 commits, todas as branches e tags, `main` em `b9d5aef` | `e4a1ca49822daed01ff58594587bf17795ad351c8f9f32b935a2765c21871727` |
+| `edge_functions_antes_r1/admin-create-user/index.ts` | Código publicado antes do R1 | `bc09a8d6006fca4ef8d9c7d2e7112824c6347108c09ce8b5ee5a9e743f5bf33e` |
+| `edge_functions_antes_r1/admin-reset-password/index.ts` | Código publicado antes do R1 | `eccefc36c3eb6a50acca7ff5b1e029cfdf4e746ca3ddf5c3128b43b37aaa4f91` |
+| `LEIA-ME.txt` | Lista de refs, hashes e instruções de conferência/restauração | `7514eb7a11207a3e7e23bbf55d17bb1a128fa407154d5da4dbdc3af4f53dccf1` |
+
+Verificação feita na geração: `git bundle verify` OK nos dois; restauração de teste (`git clone --mirror`) com o mesmo número de commits, `git fsck` sem avisos e as tags `seguranca/*` presentes.
+
+Conferir: `certutil -hashfile <arquivo> SHA256` (Windows) e `git bundle verify <arquivo>.bundle`. Restaurar: `git clone --mirror <arquivo>.bundle restaurado.git`. Recomenda-se manter uma segunda cópia fora desta máquina. O commit que registra esta seção é posterior à cópia e, por isso, não está dentro dela.
