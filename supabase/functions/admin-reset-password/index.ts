@@ -92,6 +92,29 @@ Deno.serve(async (req) => {
 
     const targetLevel = targetProfile?.level ?? 10
 
+    // Separação por painel (correção R1 do Central Frango Forte): a senha é global à conta, então
+    // usuários do Central só podem ter a senha redefinida pelos superadministradores explícitos do Central.
+    if (callerUser.id !== target_user_id) {
+      const { data: callerCff } = await adminClient
+        .from('cff_superadmins').select('user_id').eq('user_id', callerUser.id).maybeSingle()
+      const { data: protegido, error: protErr } = await adminClient
+        .rpc('cff_usuario_protegido', { p_user_id: target_user_id })
+      if ((protErr || protegido !== false) && !callerCff) {
+        return new Response(JSON.stringify({ error: 'Permissão negada: este usuário pertence ao Central Frango Forte e só pode ter a senha redefinida por seus superadministradores.' }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
+      const { data: alvoCff } = await adminClient
+        .from('cff_superadmins').select('user_id').eq('user_id', target_user_id).maybeSingle()
+      if (alvoCff) {
+        return new Response(JSON.stringify({ error: 'Permissão negada: a senha de um superadministrador do Central não pode ser redefinida por terceiros.' }), {
+          status: 403,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        })
+      }
+    }
+
     if (callerLevel < 100 && targetLevel >= callerLevel && callerUser.id !== target_user_id) {
       return new Response(JSON.stringify({ error: 'Permissão negada: você não pode alterar a senha de usuários com nível igual ou superior ao seu' }), {
         status: 403,

@@ -97,6 +97,40 @@ Deno.serve(async (req) => {
       (u: any) => (u.email || '').toLowerCase().trim() === cleanEmail
     )
 
+    // Separação por painel (correção R1 do Central Frango Forte): administradores da Ficha Cadastral
+    // administram somente a Ficha Cadastral. Usuários do Central e privilégios globais (perfil
+    // super_admin / nível 100) ficam restritos aos superadministradores explícitos do Central.
+    const negar = (msg: string) => new Response(JSON.stringify({ error: msg }), {
+      status: 403,
+      headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    })
+    const { data: callerCff } = await adminClient
+      .from('cff_superadmins').select('user_id').eq('user_id', callerUser.id).maybeSingle()
+
+    if (panelId !== 'ficha_cadastral' && !callerCff) {
+      return negar('Permissão negada: este cadastro vincula usuários somente ao painel Ficha Cadastral.')
+    }
+    // Nível efetivo = maior entre o perfil e o vínculo ativo no painel Ficha Cadastral
+    const { data: nivelFicha } = await adminClient
+      .rpc('cff_nivel_admin_ficha', { p_user_id: callerUser.id })
+    const nivelEfetivo = isSuper ? 100 : Math.max(callerLevel, Number(nivelFicha ?? 0))
+    if (nivelEfetivo < 100 && level >= nivelEfetivo) {
+      return negar('Permissão negada: não é possível cadastrar usuário com nível igual ou superior ao seu.')
+    }
+    if (existingAuthUser) {
+      if (existingAuthUser.id === callerUser.id && !callerCff) {
+        return negar('Permissão negada: não é permitido alterar o próprio cadastro por esta função.')
+      }
+      const { data: protegido, error: protErr } = await adminClient
+        .rpc('cff_usuario_protegido', { p_user_id: existingAuthUser.id })
+      if ((protErr || protegido !== false) && !callerCff) {
+        return negar('Permissão negada: este usuário pertence ao Central Frango Forte e só pode ser alterado por seus superadministradores.')
+      }
+    }
+    // Perfil é global: nível 100 / super_admin no perfil só por superadministrador do Central
+    const perfilRole = !callerCff && role === 'super_admin' ? 'admin' : role
+    const perfilLevel = callerCff ? level : Math.min(level, 99)
+
     let userId: string
     let isExistingUser = false
 
@@ -142,8 +176,8 @@ Deno.serve(async (req) => {
       id: userId,
       full_name: fullName,
       email: cleanEmail,
-      role: role,
-      level: level,
+      role: perfilRole,
+      level: perfilLevel,
       updated_at: new Date().toISOString()
     })
 
