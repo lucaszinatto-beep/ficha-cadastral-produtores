@@ -88,6 +88,101 @@ export const fetchCurrentUserProfile = async (): Promise<UserProfile | null> => 
 
 export const fetchMyProfile = fetchCurrentUserProfile;
 
+const ROLE_LEVEL_DEFAULTS: Record<string, number> = {
+  super_admin: ACCESS_LEVELS.SUPER_ADMIN,
+  admin: ACCESS_LEVELS.ADMIN,
+  extensionista: ACCESS_LEVELS.EXTENSIONISTA,
+  viewer: ACCESS_LEVELS.VIEWER
+};
+
+/**
+ * Resolve o perfil efetivo (role e level) do usuário para a empresa e unidade ativas
+ * no painel Ficha Cadastral, priorizando usuario_empresa_painel (fonte da verdade por painel),
+ * com fallback para usuarios_empresas e, por fim, profiles global.
+ */
+export const resolveEffectiveUserProfile = async (
+  baseProfile: UserProfile | null,
+  companyId?: string,
+  unitId?: string | null,
+  panelId: string = CURRENT_PANEL_ID
+): Promise<UserProfile | null> => {
+  if (!baseProfile) return null;
+
+  const emailNormalized = (baseProfile.email || '').toLowerCase().trim();
+  const isSuperAdmin =
+    KNOWN_SUPER_ADMIN_EMAILS.includes(emailNormalized) ||
+    baseProfile.role === 'super_admin' ||
+    (baseProfile.level ?? 0) >= ACCESS_LEVELS.SUPER_ADMIN;
+
+  if (isSuperAdmin) {
+    return {
+      ...baseProfile,
+      role: 'super_admin',
+      level: ACCESS_LEVELS.SUPER_ADMIN
+    };
+  }
+
+  if (!companyId) return baseProfile;
+
+  try {
+    const { data: uepRows, error: uepErr } = await supabase
+      .from('usuario_empresa_painel')
+      .select('role, level, unidade, ativo')
+      .eq('user_id', baseProfile.id)
+      .eq('empresa_id', companyId)
+      .eq('painel_id', panelId)
+      .eq('ativo', true);
+
+    if (!uepErr && uepRows && uepRows.length > 0) {
+      const matchingRows = uepRows.filter(
+        (r: any) => !r.unidade || !unitId || r.unidade === unitId
+      );
+      const candidates = matchingRows.length > 0 ? matchingRows : uepRows;
+      const best = candidates.reduce((acc: any, curr: any) => {
+        const currLvl = Math.max(curr.level ?? 0, ROLE_LEVEL_DEFAULTS[curr.role] ?? 10);
+        const accLvl = Math.max(acc.level ?? 0, ROLE_LEVEL_DEFAULTS[acc.role] ?? 10);
+        return currLvl >= accLvl ? curr : acc;
+      });
+
+      const resolvedRole = (best.role || baseProfile.role || 'viewer') as UserProfile['role'];
+      const resolvedLevel = Math.max(best.level ?? 0, ROLE_LEVEL_DEFAULTS[resolvedRole] ?? 10);
+
+      return {
+        ...baseProfile,
+        role: resolvedRole,
+        level: resolvedLevel
+      };
+    }
+
+    const { data: ueRows } = await supabase
+      .from('usuarios_empresas')
+      .select('role, level, unidade, ativo')
+      .or(`user_id.eq.${baseProfile.id},usuario_id.eq.${baseProfile.id}`)
+      .eq('empresa_id', companyId)
+      .eq('ativo', true);
+
+    if (ueRows && ueRows.length > 0) {
+      const matchingRows = ueRows.filter(
+        (r: any) => !r.unidade || !unitId || r.unidade === unitId
+      );
+      const candidates = matchingRows.length > 0 ? matchingRows : ueRows;
+      const best = candidates[0];
+      const resolvedRole = (best.role || baseProfile.role || 'viewer') as UserProfile['role'];
+      const resolvedLevel = Math.max(best.level ?? 0, ROLE_LEVEL_DEFAULTS[resolvedRole] ?? 10);
+
+      return {
+        ...baseProfile,
+        role: resolvedRole,
+        level: resolvedLevel
+      };
+    }
+  } catch (err) {
+    console.warn('Erro ao resolver papel efetivo na empresa ativa:', err);
+  }
+
+  return baseProfile;
+};
+
 /**
  * Atualiza o perfil de um usuário (requer level >= 80 para alterar outros).
  */

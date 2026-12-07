@@ -7,13 +7,15 @@ interface ImportHistoryViewProps {
   isLoading: boolean;
   onRefresh: () => void;
   onOpenImportModal: () => void;
+  canImport?: boolean;
 }
 
 export const ImportHistoryView: React.FC<ImportHistoryViewProps> = ({
   logs,
   isLoading,
   onRefresh,
-  onOpenImportModal
+  onOpenImportModal,
+  canImport = false
 }) => {
   const [selectedLog, setSelectedLog] = useState<ImportacaoLog | null>(null);
 
@@ -78,13 +80,15 @@ export const ImportHistoryView: React.FC<ImportHistoryViewProps> = ({
             <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
           </button>
           
-          <button
-            onClick={onOpenImportModal}
-            className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 shadow-lg shadow-sky-600/30 transition-all flex items-center gap-2"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            <span>Nova Importação</span>
-          </button>
+          {canImport && (
+            <button
+              onClick={onOpenImportModal}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 shadow-lg shadow-sky-600/30 transition-all flex items-center gap-2"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              <span>Nova Importação</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -94,7 +98,9 @@ export const ImportHistoryView: React.FC<ImportHistoryViewProps> = ({
           <div className="py-16 text-center text-slate-400 space-y-3">
             <Layers className="w-12 h-12 text-slate-600 mx-auto" />
             <p className="text-sm font-semibold">Nenhuma importação registrada até o momento.</p>
-            <p className="text-xs text-slate-500">Clique em "Nova Importação" para importar a primeira planilha Excel.</p>
+            {canImport && (
+              <p className="text-xs text-slate-500">Clique em "Nova Importação" para importar a primeira planilha Excel.</p>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">

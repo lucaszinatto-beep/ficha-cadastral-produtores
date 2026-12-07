@@ -767,18 +767,20 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                       </div>
                     </div>
 
-                    {/* Botão Transferir Extensionista */}
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={(e) => handleOpenTransferModal(produtor, produtorAviarios, e)}
-                        className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-400/50 text-xs font-semibold shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
-                        title="Alterar extensionista responsável por todos os aviários deste produtor"
-                      >
-                        <ArrowRightLeft className="w-3.5 h-3.5" />
-                        <span>Alterar Extensionista</span>
-                      </button>
-                    </div>
+                    {/* Botão Transferir Extensionista (Level >= 50) */}
+                    {userLevel >= 50 && (
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={(e) => handleOpenTransferModal(produtor, produtorAviarios, e)}
+                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-400/50 text-xs font-semibold shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+                          title="Alterar extensionista responsável por todos os aviários deste produtor"
+                        >
+                          <ArrowRightLeft className="w-3.5 h-3.5" />
+                          <span>Alterar Extensionista</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))
               )}

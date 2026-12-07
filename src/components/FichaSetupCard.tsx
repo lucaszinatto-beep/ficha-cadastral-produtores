@@ -192,7 +192,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
     setFotos(prev => prev.map(f => (!f.url.startsWith('http') || f.status !== 'saved') ? { ...f, status: 'uploading' } : f));
 
     try {
-      if (selectedTecnicoId !== aviario.tecnico_id) {
+      if ((selectedTecnicoId || '') !== (aviario.tecnico_id || '')) {
         await updateAviarioTecnico(aviario.id, selectedTecnicoId || null);
       }
       const savedSetup = await saveSetupData(
@@ -328,10 +328,10 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
     return <span className="text-slate-600 text-xs">-</span>;
   };
 
-  const isSuperOrAdmin = userProfile?.role === 'super_admin' || userProfile?.role === 'admin';
-  const isOwnerExtensionist = userProfile?.role === 'extensionista' && 
-                              aviario.tecnico?.nome?.trim().toLowerCase() === userProfile.full_name?.trim().toLowerCase();
-  const canEdit = isSuperOrAdmin || isOwnerExtensionist;
+  const effectiveLevel = userProfile?.level ?? 10;
+  const isSuperOrAdmin = userProfile?.role === 'super_admin' || userProfile?.role === 'admin' || effectiveLevel >= 80;
+  const isExtensionist = userProfile?.role === 'extensionista' || effectiveLevel >= 50;
+  const canEdit = isSuperOrAdmin || isExtensionist;
 
   const formatHeaderDate = (isoString?: string | null) => {
     if (!isoString) return '';

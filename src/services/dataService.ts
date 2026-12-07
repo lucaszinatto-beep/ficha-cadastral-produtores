@@ -865,6 +865,28 @@ export async function saveSetupData(
   }
 
   // 6. Preparar payload de atualização para setups_aviarios
+  // Garantir empresa_id e unidade resolvidos a partir do cadastro do aviário caso não tenham sido informados
+  let resolvedEmpresaId = empresaId || (existing as any)?.empresa_id || (payload as any)?.empresa_id || null;
+  let resolvedUnidade = unidadeId !== undefined ? unidadeId : ((existing as any)?.unidade ?? (payload as any)?.unidade ?? null);
+
+  if (!resolvedEmpresaId) {
+    try {
+      const { data: avMeta } = await supabase
+        .from('cadastro_aviarios')
+        .select('empresa_id, unidade')
+        .eq('id', aviarioId)
+        .maybeSingle();
+      if (avMeta) {
+        resolvedEmpresaId = avMeta.empresa_id || null;
+        if (resolvedUnidade === null || resolvedUnidade === undefined) {
+          resolvedUnidade = avMeta.unidade ?? null;
+        }
+      }
+    } catch {
+      // continua com fallback
+    }
+  }
+
   const nowIso = new Date().toISOString();
   const cleanPayload: any = {
     ...payload,
@@ -874,12 +896,12 @@ export async function saveSetupData(
     updated_by_name: currentUserName
   };
 
-  if (empresaId) {
-    cleanPayload.empresa_id = empresaId;
+  if (resolvedEmpresaId) {
+    cleanPayload.empresa_id = resolvedEmpresaId;
   }
 
-  if (unidadeId) {
-    cleanPayload.unidade = unidadeId;
+  if (resolvedUnidade) {
+    cleanPayload.unidade = resolvedUnidade;
   }
 
   if (isInitial || !existing?.created_by_name) {
@@ -964,7 +986,7 @@ export async function saveSetupData(
     id: (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `hist_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     aviario_id: aviarioId,
     setup_id: savedData.id,
-    empresa_id: empresaId || (savedData as any)?.empresa_id,
+    empresa_id: resolvedEmpresaId || (savedData as any)?.empresa_id,
     versao: novaVersao,
     tipo_acao: tipoAcao,
     usuario_id: currentUserId,
@@ -985,6 +1007,7 @@ export async function saveSetupData(
         aviario_id: novoRegistroHistorico.aviario_id,
         setup_id: novoRegistroHistorico.setup_id,
         empresa_id: novoRegistroHistorico.empresa_id,
+        unidade: resolvedUnidade || (savedData as any)?.unidade || null,
         versao: novoRegistroHistorico.versao,
         tipo_acao: novoRegistroHistorico.tipo_acao,
         usuario_id: novoRegistroHistorico.usuario_id,
@@ -1032,7 +1055,9 @@ export async function restoreSetupVersion(
     snapshot, 
     userProfile, 
     'RESTAURACAO', 
-    motivo
+    motivo,
+    snapshot.empresa_id || historicoItem.empresa_id,
+    snapshot.unidade ?? null
   );
 }
 

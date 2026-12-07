@@ -15,7 +15,7 @@ import { CompanyLogo } from './components/CompanyLogo';
 import { CompanyThemeConfig, DEFAULT_COMPANY, INITIAL_COMPANIES_LIST, findCompany, getUnitById } from './config/companies';
 import { fetchProdutores, fetchAviarios, fetchTecnicos, calculateProdutoresSetupStats } from './services/dataService';
 import { loadImportacoesHistory } from './services/importService';
-import { fetchMyProfile, UserProfile, ACCESS_LEVELS, KNOWN_SUPER_ADMIN_EMAILS } from './services/profileService';
+import { fetchMyProfile, resolveEffectiveUserProfile, UserProfile, ACCESS_LEVELS, KNOWN_SUPER_ADMIN_EMAILS } from './services/profileService';
 import { Session } from '@supabase/supabase-js';
 import { supabase } from './services/supabase';
 import { LoginView } from './components/LoginView';
@@ -120,11 +120,33 @@ const AppMain: React.FC<{
     }
   }, [currentCompany?.id, currentCompany?.slug, currentUnit?.id, isSelectorViewActive, loadData]);
 
+  // Perfil efetivo do usuário considerando o vínculo específico na empresa/unidade e painel atual
+  const [effectiveProfile, setEffectiveProfile] = useState<UserProfile | null>(userProfile);
+
+  useEffect(() => {
+    let active = true;
+    setEffectiveProfile(userProfile);
+    if (userProfile && currentCompany?.id) {
+      resolveEffectiveUserProfile(
+        userProfile,
+        currentCompany.id,
+        currentCompany.slug === 'levo' ? currentUnit?.id : null
+      ).then((resolved) => {
+        if (active && resolved) {
+          setEffectiveProfile(resolved);
+        }
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [userProfile, currentCompany?.id, currentCompany?.slug, currentUnit?.id]);
+
   // Nível de acesso do usuário (Super Admin sempre tem acesso total)
   const userEmailNormalized = (session?.user?.email || '').toLowerCase().trim();
   const isKnownSuper = KNOWN_SUPER_ADMIN_EMAILS.includes(userEmailNormalized);
-  const effectiveSuperAdmin = isSuperAdmin || isKnownSuper || userProfile?.role === 'super_admin' || (userProfile?.level ?? 0) >= 100;
-  const userLevel = effectiveSuperAdmin ? ACCESS_LEVELS.SUPER_ADMIN : (userProfile?.level ?? ACCESS_LEVELS.VIEWER);
+  const effectiveSuperAdmin = isSuperAdmin || isKnownSuper || effectiveProfile?.role === 'super_admin' || (effectiveProfile?.level ?? 0) >= 100;
+  const userLevel = effectiveSuperAdmin ? ACCESS_LEVELS.SUPER_ADMIN : (effectiveProfile?.level ?? ACCESS_LEVELS.VIEWER);
 
   // Manipulador de Seleção de Empresa no CompanySelectorView dentro do painel
   const handleSelectCompany = (company: CompanyThemeConfig, unit?: CompanyUnitConfig | null) => {
@@ -221,7 +243,7 @@ const AppMain: React.FC<{
         onLogout={onLogout}
         onOpenUserManagement={() => setIsUserManagementOpen(true)}
         userLevel={userLevel}
-        userRole={effectiveSuperAdmin ? 'super_admin' : userProfile?.role}
+        userRole={effectiveSuperAdmin ? 'super_admin' : effectiveProfile?.role}
       />
 
       {/* Main Content Area */}
@@ -307,7 +329,7 @@ const AppMain: React.FC<{
                     allTecnicos={tecnicos}
                     allAviariosOfProdutor={aviariosOfSelectedProdutor}
                     onSetupUpdated={() => loadData(currentCompany.id, currentCompany.slug === 'levo' ? currentUnit?.id : null)}
-                    userProfile={userProfile}
+                    userProfile={effectiveProfile}
                   />
                 ) : (
                   <div className="bg-slate-900 border border-slate-800 rounded-3xl p-12 text-center text-slate-400 space-y-3">
@@ -350,6 +372,7 @@ const AppMain: React.FC<{
                 isLoading={isLoading}
                 onRefresh={() => loadData(currentCompany.id, currentCompany.slug === 'levo' ? currentUnit?.id : null)}
                 onOpenImportModal={() => setIsImportModalOpen(true)}
+                canImport={userLevel >= 80}
               />
             )}
 
@@ -371,7 +394,7 @@ const AppMain: React.FC<{
 
       {/* Modal de Importação com Escopo da Empresa Ativa */}
       <ImportModal
-        isOpen={isImportModalOpen}
+        isOpen={isImportModalOpen && userLevel >= 80}
         onClose={() => setIsImportModalOpen(false)}
         onImportSuccess={() => loadData(currentCompany.id, currentCompany.slug === 'levo' ? currentUnit?.id : null)}
         onViewHistory={() => {
@@ -382,10 +405,10 @@ const AppMain: React.FC<{
 
       {/* Modal de Gestão de Usuários e Vínculos Multiempresa */}
       <UserManagementModal
-        isOpen={isUserManagementOpen}
+        isOpen={isUserManagementOpen && userLevel >= 80}
         onClose={() => setIsUserManagementOpen(false)}
         currentUserLevel={userLevel}
-        currentUserProfile={userProfile}
+        currentUserProfile={effectiveProfile}
       />
 
       {/* Modal de Tutorial Interativo & Guia da Plataforma */}

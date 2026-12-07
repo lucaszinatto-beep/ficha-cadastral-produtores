@@ -377,20 +377,22 @@ export const ProdutoresView: React.FC<ProdutoresViewProps> = ({
                         Instalações ({aviariosDoProdutor.length}):
                       </span>
                       
-                      {/* Botão Adicionar Aviário */}
-                      <button
-                        onClick={() => {
-                          setTargetProdutorForAviario(produtor);
-                          setNewAviarioNumero('');
-                          setNewAviarioTecnicoId('');
-                          setAviarioError(null);
-                          setIsAddAviarioModalOpen(true);
-                        }}
-                        className="text-[10px] text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1 hover:underline"
-                      >
-                        <PlusCircle className="w-3 h-3" />
-                        <span>+ Novo Aviário</span>
-                      </button>
+                      {/* Botão Adicionar Aviário (Level >= 50) */}
+                      {userLevel >= 50 && (
+                        <button
+                          onClick={() => {
+                            setTargetProdutorForAviario(produtor);
+                            setNewAviarioNumero('');
+                            setNewAviarioTecnicoId('');
+                            setAviarioError(null);
+                            setIsAddAviarioModalOpen(true);
+                          }}
+                          className="text-[10px] text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1 hover:underline"
+                        >
+                          <PlusCircle className="w-3 h-3" />
+                          <span>+ Novo Aviário</span>
+                        </button>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pr-1">
