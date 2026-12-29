@@ -15,7 +15,8 @@ import {
   AlertTriangle,
   Loader2,
   PlusCircle,
-  Hash
+  Hash,
+  FileSpreadsheet
 } from 'lucide-react';
 import { Produtor, Aviario, Tecnico } from '../types/database';
 import {
@@ -24,6 +25,7 @@ import {
   deleteProdutor,
   createAviario
 } from '../services/dataService';
+import { exportRelatorioSetups } from '../services/relatorioService';
 import { useCompany } from '../context/CompanyContext';
 
 interface ProdutoresViewProps {
@@ -224,6 +226,15 @@ export const ProdutoresView: React.FC<ProdutoresViewProps> = ({
     (p.codigo_avicultor && p.codigo_avicultor.toLowerCase().includes(filter.toLowerCase()))
   );
 
+  // Relatório Excel: uma linha por aviário dos produtores exibidos (respeita a busca)
+  const totalAviariosRelatorio = aviarios.filter(a => filteredProdutores.some(p => p.id === a.produtor_id)).length;
+
+  const handleExportRelatorio = () => {
+    const nome = currentUnit ? `${currentCompany.nome} ${currentUnit.nome}` : currentCompany.nome;
+    const total = exportRelatorioSetups(filteredProdutores, aviarios, nome);
+    showToast(`Relatório gerado com ${total} ${total === 1 ? 'aviário' : 'aviários'}.`);
+  };
+
   return (
     <div className="space-y-6">
       
@@ -236,7 +247,7 @@ export const ProdutoresView: React.FC<ProdutoresViewProps> = ({
       )}
 
       {/* Header & Ações Globais */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-surface border border-line rounded-xl p-4 sm:p-6">
+      <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 bg-surface border border-line rounded-xl p-4 sm:p-6">
         <div className="flex items-center gap-3">
           <div className="p-3 rounded-xl bg-accent-soft text-accent border border-accent/30">
             <Users className="w-6 h-6" />
@@ -255,7 +266,7 @@ export const ProdutoresView: React.FC<ProdutoresViewProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 xl:shrink-0">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 2xl:shrink-0">
           {/* Campo de Busca */}
           <div className="w-full sm:w-64 relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
@@ -267,6 +278,18 @@ export const ProdutoresView: React.FC<ProdutoresViewProps> = ({
               className="w-full min-h-11 pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
           </div>
+
+          {/* Relatório de setups em Excel */}
+          <button
+            type="button"
+            onClick={handleExportRelatorio}
+            disabled={totalAviariosRelatorio === 0}
+            title="Baixar Excel com uma linha por aviário e o setup em colunas"
+            className="w-full sm:w-auto min-h-11 whitespace-nowrap flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-surface hover:bg-sunken text-ink font-semibold text-sm border border-line-strong transition-colors disabled:opacity-50"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            <span>Relatório de setups</span>
+          </button>
 
           {/* Botão Cadastrar Novo Produtor (Level >= 50) */}
           {userLevel >= 50 && (
