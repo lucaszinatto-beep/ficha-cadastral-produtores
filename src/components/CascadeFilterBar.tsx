@@ -1,12 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import {
-  User,
-  Home,
-  Wrench,
-  CheckCircle2,
-  Users,
-  Search
-} from 'lucide-react';
+import { Search } from 'lucide-react';
 import { Produtor, Aviario } from '../types/database';
 
 interface CascadeFilterBarProps {
@@ -35,9 +28,6 @@ export const CascadeFilterBar: React.FC<CascadeFilterBarProps> = ({
   
   // Busca rápida interna de aviários
   const [aviarioSearch, setAviarioSearch] = useState<string>('');
-
-  const selectedProdutor = produtores.find(p => p.id === selectedProdutorId);
-  const selectedAviario = aviariosOfProdutor.find(a => a.id === selectedAviarioId);
 
   // Lista de Extensionistas distintos deste produtor
   const tecnicosOfProdutor = useMemo(() => {
@@ -80,241 +70,157 @@ export const CascadeFilterBar: React.FC<CascadeFilterBarProps> = ({
     (p.municipio && p.municipio.toLowerCase().includes(searchFilter.toLowerCase()))
   );
 
+  const fieldClass =
+    'w-full min-h-11 px-3 rounded-lg bg-surface border border-line-strong text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 disabled:opacity-50 transition-colors';
+
   return (
-    <div className="bg-slate-900 border border-slate-700/80 rounded-3xl p-5 shadow-xl space-y-4">
-      
-      {/* Banner de Rastreamento da Cascata */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 text-xs border-b border-slate-800 pb-3">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-sky-400 shrink-0"></span>
-            <span className="font-bold text-slate-200 uppercase tracking-wider text-[11px] shrink-0">
-              Filtro em Cascata:
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold pl-4 sm:pl-0">
-            <span className={selectedProdutor ? 'text-sky-400 font-bold' : 'text-slate-500'}>
-              1. Produtor
-            </span>
-            <span className="text-slate-600">➔</span>
-            <span className={selectedTecnicoId !== 'all' ? 'text-amber-400 font-bold' : 'text-slate-400'}>
-              2. Extensionista
-            </span>
-            <span className="text-slate-600">➔</span>
-            <span className={selectedAviario ? 'text-sky-400 font-bold' : 'text-slate-500'}>
-              3. Aviário ({aviariosOfProdutor.length})
-            </span>
-            <span className="text-slate-600">➔</span>
-            <span className="text-emerald-400 font-bold">
-              4. Ficha Técnica
-            </span>
-          </div>
-        </div>
-
-        {/* Informações de Extensionistas */}
-        <div className="flex flex-wrap items-center gap-2 pl-4 xl:pl-0">
-          {tecnicosOfProdutor.length > 1 && (
-            <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-sky-300 bg-sky-500/10 border border-sky-500/30 px-2.5 py-0.5 rounded-lg font-semibold">
-              <Users className="w-3.5 h-3.5 text-sky-400" />
-              <span>{tecnicosOfProdutor.length} Extensionistas Atendendo</span>
-            </div>
-          )}
-
-          {selectedAviario?.tecnico?.nome && (
-            <div className="flex items-center gap-1.5 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 rounded-lg font-semibold">
-              <Wrench className="w-3.5 h-3.5" />
-              <span>Técnico Aviário {selectedAviario.numero_instalacao}: <strong>{selectedAviario.tecnico.nome}</strong></span>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Grid Principal dos Filtros */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        
-        {/* ========================================================================= */}
-        {/* COLUNA ESQUERDA: PASSO 1 (PRODUTOR) & PASSO 2 (EXTENSIONISTA)              */}
-        {/* ========================================================================= */}
-        <div className="lg:col-span-4 space-y-4">
-          
-          {/* PASSO 1: SELECIONAR PRODUTOR */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-sky-400" />
-                <span>1. Selecionar Produtor ({produtores.length})</span>
-              </label>
-              {searchFilter && (
-                <button
-                  onClick={() => setSearchFilter('')}
-                  className="text-[10px] text-sky-400 hover:underline"
-                >
-                  Limpar busca
-                </button>
-              )}
-            </div>
-            
-            <div className="relative">
-              <select
-                value={selectedProdutorId}
-                onChange={(e) => onSelectProdutor(e.target.value)}
-                className="w-full pl-3 pr-8 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all cursor-pointer truncate"
-              >
-                <option value="">-- Selecione o Produtor --</option>
-                {filteredProdutores.map(p => (
-                  <option key={p.id} value={p.id}>
-                    {p.nome} {p.municipio ? `(${p.municipio})` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {/* PASSO 2: SELECIONAR EXTENSIONISTA / TÉCNICO */}
-          <div className="space-y-1.5 pt-2 border-t border-slate-800">
-            <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <Wrench className="w-3.5 h-3.5 text-amber-400" />
-                <span>2. Extensionista / Técnico</span>
-              </div>
-              <span className="text-[10px] px-2 py-0.2 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20 font-mono font-bold">
-                {tecnicosOfProdutor.length} {tecnicosOfProdutor.length === 1 ? 'técnico' : 'técnicos'}
-              </span>
+    <section
+      aria-label="Seleção de produtor e aviário"
+      className="bg-surface border border-line rounded-xl p-4 sm:p-5 grid grid-cols-1 xl:grid-cols-12 gap-5"
+    >
+      {/* PRODUTOR E EXTENSIONISTA */}
+      <div className="xl:col-span-5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-4 content-start">
+        {/* 1. Produtor */}
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="filtro-produtor" className="text-sm font-medium text-ink">
+              Produtor <span className="text-ink-3 font-normal tabular-nums">({produtores.length})</span>
             </label>
-            
-            <div className="relative">
-              <select
-                value={selectedTecnicoId}
-                onChange={(e) => {
-                  const tecId = e.target.value;
-                  setSelectedTecnicoId(tecId);
-                  if (tecId !== 'all') {
-                    const firstOfTec = aviariosOfProdutor.find(a => (a.tecnico_id || 'sem_tecnico') === tecId);
-                    if (firstOfTec) onSelectAviario(firstOfTec.id);
-                  }
-                }}
-                disabled={aviariosOfProdutor.length === 0}
-                className="w-full pl-3 pr-8 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all cursor-pointer truncate disabled:opacity-50"
+            {searchFilter && (
+              <button
+                type="button"
+                onClick={() => setSearchFilter('')}
+                className="text-sm text-accent hover:underline"
               >
-                <option value="all">
-                  🌟 Todos os Extensionistas ({aviariosOfProdutor.length} aviários)
-                </option>
-                {tecnicosOfProdutor.map(tec => (
-                  <option key={tec.id} value={tec.id}>
-                    👤 {tec.nome} ({tec.count} {tec.count === 1 ? 'aviário' : 'aviários'})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-        </div>
-
-        {/* ========================================================================= */}
-        {/* COLUNA DIREITA: PASSO 3 (AVIÁRIOS)                                         */}
-        {/* ========================================================================= */}
-        <div className="lg:col-span-8 space-y-2.5">
-          
-          {/* Header do Passo 3 */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                <Home className="w-3.5 h-3.5 text-sky-400" />
-                <span>3. Aviários do Produtor ({displayedAviarios.length}{displayedAviarios.length !== aviariosOfProdutor.length ? ` de ${aviariosOfProdutor.length}` : ''})</span>
-              </label>
-              
-              <span className="hidden sm:inline-block text-[10px] text-slate-400">
-                • Clique no aviário para abrir o setup
-              </span>
-            </div>
-
-            {/* Busca Rápida de Aviário */}
-            {aviariosOfProdutor.length > 8 && (
-              <div className="relative w-32 sm:w-40">
-                <Search className="w-3 h-3 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                <input
-                  type="text"
-                  value={aviarioSearch}
-                  onChange={(e) => setAviarioSearch(e.target.value)}
-                  placeholder="Filtrar nº..."
-                  className="w-full pl-7 pr-2 py-1 text-[11px] rounded-xl bg-slate-950 border border-slate-800 text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
-                />
-              </div>
+                Limpar busca
+              </button>
             )}
           </div>
 
-          {/* Grid de Chips dos Aviários com Scroll */}
-          <div className="hidden sm:block">
-            <div className="max-h-60 overflow-y-auto p-2 rounded-2xl bg-slate-950/70 border border-slate-800 shadow-inner custom-scrollbar">
-              {displayedAviarios.length === 0 ? (
-                <div className="text-center py-6 text-slate-500 text-xs italic">
-                  {selectedProdutorId
-                    ? 'Nenhum aviário corresponde aos filtros de técnico ou busca.'
-                    : 'Selecione um produtor ao lado para carregar os aviários.'}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
-                  {displayedAviarios.map(aviario => {
-                    const isActive = aviario.id === selectedAviarioId;
-                    const hasMultipleTecnicos = tecnicosOfProdutor.length > 1;
-
-                    return (
-                      <button
-                        key={aviario.id}
-                        type="button"
-                        onClick={() => onSelectAviario(aviario.id)}
-                        className={`p-2.5 rounded-xl border text-xs transition-all flex items-center justify-between gap-1.5 text-left transform active:scale-95 ${
-                          isActive
-                            ? 'bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-lg shadow-sky-600/30 ring-2 ring-sky-400 border-transparent font-bold'
-                            : 'bg-slate-900/90 hover:bg-slate-800 text-slate-300 border-slate-800 hover:border-slate-700 font-semibold'
-                        }`}
-                      >
-                        <div className="truncate flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <span>Aviário {aviario.numero_instalacao}</span>
-                            {isActive && <CheckCircle2 className="w-3.5 h-3.5 text-sky-200 shrink-0" />}
-                          </div>
-                          
-                          {hasMultipleTecnicos && (
-                            <span className={`text-[9.5px] font-normal truncate block mt-0.5 ${
-                              isActive ? 'text-sky-100' : 'text-amber-300'
-                            }`}>
-                              {aviario.tecnico?.nome ? aviario.tecnico.nome.split(' ')[0] : 'Sem Técnico'}
-                            </span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+          <div className="relative mb-2">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
+            <input
+              type="text"
+              value={searchFilter}
+              onChange={(e) => setSearchFilter(e.target.value)}
+              placeholder="Buscar produtor..."
+              aria-label="Buscar produtor"
+              className={`${fieldClass} pl-9`}
+            />
           </div>
 
-          {/* Seletor Mobile */}
-          <div className="sm:hidden">
-            <select
-              value={selectedAviarioId}
-              onChange={(e) => onSelectAviario(e.target.value)}
-              disabled={displayedAviarios.length === 0}
-              className="w-full pl-3 pr-8 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-sky-500 transition-all truncate"
-            >
-              {displayedAviarios.length === 0 ? (
-                <option value="">Nenhum aviário disponível</option>
-              ) : (
-                displayedAviarios.map(a => (
-                  <option key={a.id} value={a.id}>
-                    Aviário {a.numero_instalacao} {a.tecnico?.nome ? `(${a.tecnico.nome})` : ''}
-                  </option>
-                ))
-              )}
-            </select>
-          </div>
-
+          <select
+            id="filtro-produtor"
+            value={selectedProdutorId}
+            onChange={(e) => onSelectProdutor(e.target.value)}
+            className={`${fieldClass} font-semibold truncate`}
+          >
+            <option value="">-- Selecione o Produtor --</option>
+            {filteredProdutores.map(p => (
+              <option key={p.id} value={p.id}>
+                {p.nome} {p.municipio ? `(${p.municipio})` : ''}
+              </option>
+            ))}
+          </select>
         </div>
 
+        {/* 2. Extensionista / Técnico */}
+        <div>
+          <label htmlFor="filtro-tecnico" className="block text-sm font-medium text-ink mb-1.5">
+            Extensionista / Técnico{' '}
+            <span className="text-ink-3 font-normal tabular-nums">({tecnicosOfProdutor.length})</span>
+          </label>
+          <select
+            id="filtro-tecnico"
+            value={selectedTecnicoId}
+            onChange={(e) => {
+              const tecId = e.target.value;
+              setSelectedTecnicoId(tecId);
+              if (tecId !== 'all') {
+                const firstOfTec = aviariosOfProdutor.find(a => (a.tecnico_id || 'sem_tecnico') === tecId);
+                if (firstOfTec) onSelectAviario(firstOfTec.id);
+              }
+            }}
+            disabled={aviariosOfProdutor.length === 0}
+            className={`${fieldClass} truncate`}
+          >
+            <option value="all">
+              Todos os Extensionistas ({aviariosOfProdutor.length} aviários)
+            </option>
+            {tecnicosOfProdutor.map(tec => (
+              <option key={tec.id} value={tec.id}>
+                {tec.nome} ({tec.count} {tec.count === 1 ? 'aviário' : 'aviários'})
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
-    </div>
+      {/* 3. AVIÁRIOS */}
+      <div className="xl:col-span-7 xl:border-l xl:border-line xl:pl-5">
+        <div className="flex items-center justify-between gap-3 mb-1.5 min-h-6">
+          <h2 className="text-sm font-medium text-ink">
+            Aviários do produtor{' '}
+            <span className="text-ink-3 font-normal tabular-nums">
+              ({displayedAviarios.length}{displayedAviarios.length !== aviariosOfProdutor.length ? ` de ${aviariosOfProdutor.length}` : ''})
+            </span>
+          </h2>
+        </div>
+
+        {/* Busca rápida de aviário */}
+        {aviariosOfProdutor.length > 8 && (
+          <div className="relative mb-2">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
+            <input
+              type="text"
+              value={aviarioSearch}
+              onChange={(e) => setAviarioSearch(e.target.value)}
+              placeholder="Filtrar por nº ou técnico..."
+              aria-label="Filtrar aviários"
+              className={`${fieldClass} pl-9`}
+            />
+          </div>
+        )}
+
+        {displayedAviarios.length === 0 ? (
+          <p className="py-6 text-sm text-ink-3">
+            {selectedProdutorId
+              ? 'Nenhum aviário corresponde aos filtros de técnico ou busca.'
+              : 'Selecione um produtor para carregar os aviários.'}
+          </p>
+        ) : (
+          <div className="max-h-52 overflow-y-auto -m-1 p-1 grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 xl:grid-cols-4 gap-2">
+            {displayedAviarios.map(aviario => {
+              const isActive = aviario.id === selectedAviarioId;
+              const hasMultipleTecnicos = tecnicosOfProdutor.length > 1;
+
+              return (
+                <button
+                  key={aviario.id}
+                  type="button"
+                  onClick={() => onSelectAviario(aviario.id)}
+                  aria-pressed={isActive}
+                  className={`min-h-11 px-3 py-2 rounded-lg border text-left transition-colors ${
+                    isActive
+                      ? 'bg-accent border-accent text-white'
+                      : 'bg-surface border-line-strong text-ink hover:bg-sunken'
+                  }`}
+                >
+                  <span className="block text-sm font-semibold truncate">
+                    <span className="sr-only sm:not-sr-only">Aviário </span>
+                    {aviario.numero_instalacao}
+                  </span>
+                  {hasMultipleTecnicos && (
+                    <span className={`block text-xs truncate ${isActive ? 'text-white' : 'text-ink-3'}`}>
+                      {aviario.tecnico?.nome ? aviario.tecnico.nome.split(' ')[0] : 'Sem Técnico'}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
   );
 };

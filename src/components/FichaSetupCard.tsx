@@ -1,18 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Printer, Edit3, Save, RotateCcw, Check, Sparkles, 
-  Wind, Gauge, Droplets, Bell, Ruler, Sun, Fan, Smartphone, History,
-  Sliders, Camera, UploadCloud, Trash2, ZoomIn, 
-  AlertCircle, FileText, AlertTriangle, Cloud, Loader2
+import {
+  Printer, Edit3, Save, RotateCcw, Check, X,
+  Wind, Gauge, Droplets, Bell, Ruler, Sun, Fan, Layers, History,
+  Sliders, Camera, UploadCloud, Trash2,
+  AlertCircle, FileText, AlertTriangle, Cloud, Loader2, LucideIcon
 } from 'lucide-react';
 import { Aviario, SetupAviario, Tecnico, SetupHistorico, SetupFoto } from '../types/database';
 import { 
   saveSetupData, updateAviarioTecnico, fetchSetupHistorico, restoreSetupVersion,
   deleteSetupHistoricoItem, clearAllSetupHistorico, applyDefaultSetupValues,
-  getAviarioFotos, validateSetupFields, normalizeFotos, syncLocalFotosToStorage
+  getAviarioFotos, validateSetupFields, normalizeFotos, syncLocalFotosToStorage,
+  SETUP_FIELD_LABELS
 } from '../services/dataService';
 
-import { CompanyLogo } from './CompanyLogo';
 import { useCompany } from '../context/CompanyContext';
 import { PrintSetupModal } from './PrintSetupModal';
 import { FichaHistoryModal } from './FichaHistoryModal';
@@ -59,6 +59,27 @@ async function compressImageFile(file: File, maxWidth = 1280, maxHeight = 1280, 
     reader.readAsDataURL(file);
   });
 }
+
+/** Linha de três colunas usada nas tabelas comparativas da ficha */
+const MATRIX_ROW =
+  'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)] items-center gap-3 min-h-11 px-4 py-1.5';
+
+/** Bloco padrão da ficha: título com ícone e linhas separadas por divisórias */
+const SetupSection: React.FC<{
+  icon: LucideIcon;
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}> = ({ icon: Icon, title, note, children }) => (
+  <section className="border border-line rounded-xl overflow-hidden">
+    <h3 className="flex items-center gap-2 px-4 min-h-11 border-b border-line text-sm font-semibold text-ink">
+      <Icon className="w-4 h-4 text-accent" />
+      {title}
+      {note && <span className="font-normal text-ink-3">({note})</span>}
+    </h3>
+    <div className="divide-y divide-line">{children}</div>
+  </section>
+);
 
 interface FichaSetupCardProps {
   aviario: Aviario;
@@ -269,24 +290,35 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
 
   const setup = isEditing ? formData : (aviario.setup || {});
 
-  // Helper otimizado para mobile (touch targets maiores)
+  // Campo numérico: leitura (valor + unidade) ou edição (alvo de toque de 44px)
   const renderCell = (field: keyof SetupAviario, unit: string = '', placeholder: string = '-') => {
     const val = (setup as any)[field];
     if (isEditing) {
       return (
-        <input
-          type="number"
-          step="any"
-          value={val !== undefined && val !== null ? val : ''}
-          onChange={(e) => handleFieldChange(field, e.target.value === '' ? null : parseFloat(e.target.value))}
-          placeholder={placeholder}
-          className="w-full min-h-[40px] md:min-h-[32px] bg-slate-900 border border-sky-500/50 rounded-lg md:rounded px-2 md:px-1.5 text-sm md:text-xs text-white font-mono text-center focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition-all"
-        />
+        <span className="inline-flex items-center justify-end gap-2 w-full">
+          <input
+            type="number"
+            step="any"
+            value={val !== undefined && val !== null ? val : ''}
+            onChange={(e) => handleFieldChange(field, e.target.value === '' ? null : parseFloat(e.target.value))}
+            placeholder={placeholder}
+            aria-label={SETUP_FIELD_LABELS[field] || field}
+            className="w-full max-w-28 min-w-0 min-h-11 lg:min-h-9 bg-surface border border-line-strong rounded-lg px-2 text-sm text-ink tabular-nums text-right focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 transition-colors"
+          />
+          {unit && <span className="w-7 shrink-0 text-xs text-ink-3 text-left">{unit}</span>}
+        </span>
       );
     }
     return (
-      <span className="font-mono text-sm md:text-xs font-semibold text-slate-100 min-h-[24px] flex items-center justify-center md:justify-end">
-        {val !== undefined && val !== null ? `${val} ${unit}`.trim() : <span className="text-slate-600 font-normal">-</span>}
+      <span className="text-sm font-semibold text-ink tabular-nums">
+        {val !== undefined && val !== null ? (
+          <>
+            {val}
+            {unit && <span className="font-normal text-ink-3"> {unit}</span>}
+          </>
+        ) : (
+          <span className="text-ink-3 font-normal">-</span>
+        )}
       </span>
     );
   };
@@ -298,12 +330,13 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
         <button
           type="button"
           onClick={() => handleFieldChange(field, val === true ? false : val === false ? null : true)}
-          className={`w-full md:w-auto min-h-[40px] md:min-h-[28px] px-3 py-1 rounded-lg md:rounded text-xs md:text-[11px] font-bold border transition-all active:scale-95 ${
+          aria-label={`${SETUP_FIELD_LABELS[field] || field}: ${val === true ? 'SIM' : val === false ? 'NÃO' : 'NÃO INF.'}`}
+          className={`w-full max-w-24 min-h-11 lg:min-h-9 px-2 rounded-lg text-xs font-semibold border transition-colors ${
             val === true
-              ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
               : val === false
-              ? 'bg-rose-500/20 text-rose-400 border-rose-500/40'
-              : 'bg-slate-800 text-slate-400 border-slate-700'
+              ? 'bg-rose-50 text-rose-800 border-rose-300'
+              : 'bg-surface text-ink-2 border-line-strong'
           }`}
         >
           {val === true ? 'SIM' : val === false ? 'NÃO' : 'NÃO INF.'}
@@ -313,20 +346,31 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
 
     if (val === true) {
       return (
-        <span className="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-lg text-[10px] md:text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-          <Check className="w-3 h-3" /> SIM
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-800">
+          <Check className="w-4 h-4" /> Sim
         </span>
       );
     }
     if (val === false) {
       return (
-        <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-lg text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
-          NÃO
+        <span className="inline-flex items-center gap-1 text-sm font-semibold text-rose-800">
+          <X className="w-4 h-4" /> Não
         </span>
       );
     }
-    return <span className="text-slate-600 text-xs">-</span>;
+    return <span className="text-ink-3 text-sm">-</span>;
   };
+
+  // Linha simples da ficha: rótulo à esquerda, valor à direita
+  const renderRow = (label: string, field: keyof SetupAviario, unit: string = '', isAverage = false) => (
+    <div
+      key={field}
+      className={`flex items-center justify-between gap-4 min-h-11 px-4 py-1.5 ${isAverage ? 'bg-accent-soft' : ''}`}
+    >
+      <span className={`text-sm shrink-0 ${isAverage ? 'font-semibold text-ink' : 'text-ink-2'}`}>{label}</span>
+      <span className="text-right">{renderCell(field, unit)}</span>
+    </div>
+  );
 
   const effectiveLevel = userProfile?.level ?? 10;
   const isSuperOrAdmin = userProfile?.role === 'super_admin' || userProfile?.role === 'admin' || effectiveLevel >= 80;
@@ -352,27 +396,425 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
   const primeiroRegistro = historicoList.find(h => h.versao === 1) || (historicoList.length > 0 ? historicoList[historicoList.length - 1] : null);
   const ultimoRegistro = historicoList.length > 0 ? historicoList[0] : null;
 
+  const actionClass =
+    'min-h-11 px-3 sm:px-4 rounded-lg text-sm font-medium text-ink border border-line-strong bg-surface hover:bg-sunken transition-colors flex items-center justify-center gap-2';
+
   return (
-    <div className="w-full max-w-7xl mx-auto bg-slate-900 border border-slate-700/80 rounded-2xl md:rounded-3xl p-4 md:p-6 shadow-2xl space-y-6 relative overflow-hidden">
-      
+    <div className="w-full bg-surface border border-line rounded-xl">
+
       {/* ========================================================================= */}
-      {/* ACTION HEADER (Otimizado para mobile: empilha verticalmente)              */}
+      {/* IDENTIFICAÇÃO DA FICHA E AÇÕES                                            */}
       {/* ========================================================================= */}
-      <div className="no-print flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pb-4 border-b border-slate-800">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20 font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> Ficha Técnica
-          </span>
-          {saveSuccess && (
-            <span className="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 animate-pulse">
-              <Check className="w-3.5 h-3.5" /> Salvo!
-            </span>
-          )}
+      <div className="p-4 sm:p-6 border-b border-line">
+        <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-5">
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="shrink-0 min-w-16 px-3 py-2 rounded-lg bg-accent text-white text-center">
+              <span className="block text-xs">Aviário</span>
+              <span className="block text-2xl font-semibold leading-tight tabular-nums">{aviario.numero_instalacao}</span>
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg sm:text-xl font-semibold text-ink uppercase break-words leading-snug">
+                {aviario.produtor?.nome || 'Não informado'}
+              </h2>
+              {isEditing ? (
+                <label className="mt-2 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 text-sm text-ink-2">
+                  Técnico
+                  <select
+                    value={selectedTecnicoId}
+                    onChange={(e) => setSelectedTecnicoId(e.target.value)}
+                    className="w-full sm:w-auto min-h-11 bg-surface border border-line-strong rounded-lg px-3 text-sm text-ink font-semibold focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30"
+                  >
+                    <option value="">-- Selecione --</option>
+                    {allTecnicos.map(t => (
+                      <option key={t.id} value={t.id}>{t.nome}</option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <p className="mt-0.5 text-sm text-ink-2">
+                  Técnico: <span className="font-semibold text-ink">{aviario.tecnico?.nome || 'Não vinculado'}</span>
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="no-print flex flex-wrap items-center gap-2 xl:justify-end xl:shrink-0">
+            {saveSuccess && (
+              <span role="status" className="min-h-11 px-3 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300 text-sm font-semibold flex items-center gap-1.5">
+                <Check className="w-4 h-4" /> Salvo!
+              </span>
+            )}
+            {isEditing ? (
+              <span className="min-h-11 px-3 rounded-lg bg-accent-soft text-accent text-sm font-semibold flex items-center gap-2">
+                <Edit3 className="w-4 h-4" /> Editando ficha
+              </span>
+            ) : (
+              <>
+                {canEdit && (
+                  <button
+                    type="button"
+                    onClick={() => setIsEditing(true)}
+                    className="w-full sm:w-auto min-h-11 px-5 rounded-lg text-sm font-semibold text-white bg-accent hover:bg-accent-strong transition-colors flex items-center justify-center gap-2"
+                  >
+                    <Edit3 className="w-4 h-4" /> Editar
+                  </button>
+                )}
+                {isSuperOrAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => setIsConfirmingDefault(true)}
+                    className={`${actionClass} flex-1 sm:flex-none whitespace-nowrap max-sm:px-2`}
+                    title={`Atribuir Parâmetros Técnicos Padrão ${currentCompany.nome}`}
+                  >
+                    <Sliders className="w-4 h-4 hidden sm:block" />
+                    <span>Atribuir Padrão</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setIsHistoryModalOpen(true)}
+                  className={`${actionClass} flex-1 sm:flex-none max-sm:px-2`}
+                  title="Histórico de Auditoria & Versões Anteriores"
+                >
+                  <History className="w-4 h-4 hidden sm:block" />
+                  <span>Auditoria</span>
+                  {historicoList.length > 0 && (
+                    <span className="text-xs text-ink-3 tabular-nums">{historicoList.length}</span>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsPrintModalOpen(true)}
+                  className={`${actionClass} flex-1 sm:flex-none max-sm:px-2`}
+                >
+                  <Printer className="w-4 h-4 hidden sm:block" /> PDF
+                </button>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-          {isEditing ? (
-            <>
+        {/* Informações de Auditoria: Criador e Última Alteração */}
+        {(primeiroRegistro || setup.created_by_name || setup.created_at) && (
+          <div className="mt-4 flex flex-col sm:flex-row sm:flex-wrap gap-x-5 gap-y-1 text-xs text-ink-3">
+            <span>
+              1º cadastro:{' '}
+              <span className="font-semibold text-ink-2">
+                {primeiroRegistro?.usuario_nome || setup.created_by_name || currentCompany.nome}
+              </span>
+              {(primeiroRegistro?.created_at || setup.created_at) && (
+                <span className="tabular-nums"> em {formatHeaderDate(primeiroRegistro?.created_at || setup.created_at)}</span>
+              )}
+            </span>
+
+            {((ultimoRegistro && ultimoRegistro.versao > 1) || (setup.updated_by_name && setup.updated_by_name !== (primeiroRegistro?.usuario_nome || setup.created_by_name))) && (
+              <span>
+                Último ajuste:{' '}
+                <span className="font-semibold text-ink-2">
+                  {ultimoRegistro ? `${ultimoRegistro.usuario_nome} (v${ultimoRegistro.versao})` : setup.updated_by_name}
+                </span>
+                {(ultimoRegistro?.created_at || setup.updated_at) && (
+                  <span className="tabular-nums"> em {formatHeaderDate(ultimoRegistro?.created_at || setup.updated_at)}</span>
+                )}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setIsHistoryModalOpen(true)}
+              className="self-start text-accent hover:text-accent-strong underline underline-offset-2 font-semibold"
+            >
+              Ver histórico ({historicoList.length})
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ========================================================================= */}
+      {/* PARÂMETROS TÉCNICOS (1 coluna no celular, 2 no computador)                */}
+      {/* ========================================================================= */}
+      <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 items-start">
+
+        {/* COLUNA ESQUERDA */}
+        <div className="space-y-4 sm:space-y-6 min-w-0">
+
+          {/* 1. PRESSÃO */}
+          <SetupSection icon={Gauge} title="Pressão">
+            <div className={`${MATRIX_ROW} bg-sunken text-xs font-semibold text-ink-2`}>
+              <span />
+              <span className="text-right">Vedação</span>
+              <span className="text-right">Trabalho</span>
+            </div>
+            {[
+              { label: 'Nº exaustor', key: 'exaustor' },
+              { label: 'Manômetro', key: 'manometro' },
+              { label: 'Painel', key: 'painel' },
+              { label: 'Média', key: 'media' }
+            ].map(({ label, key }) => (
+              <div key={key} className={`${MATRIX_ROW} ${key === 'media' ? 'bg-accent-soft' : ''}`}>
+                <span className={`text-sm ${key === 'media' ? 'font-semibold text-ink' : 'text-ink-2'}`}>{label}</span>
+                <span className="text-right">{renderCell(`pressao_vedacao_${key}` as keyof SetupAviario)}</span>
+                <span className="text-right">{renderCell(`pressao_trabalho_${key}` as keyof SetupAviario)}</span>
+              </div>
+            ))}
+          </SetupSection>
+
+          {/* 2. VENTILAÇÃO TOTAL */}
+          <SetupSection icon={Wind} title="Ventilação total">
+            {renderRow('Qtd. exaustores', 'qtd_exaustores', 'un')}
+            {renderRow('Lateral direita', 'ventilacao_dir', 'm/s')}
+            {renderRow('Meio', 'ventilacao_meio', 'm/s')}
+            {renderRow('Lateral esquerda', 'ventilacao_esq', 'm/s')}
+            {renderRow('Média de vento', 'ventilacao_media', 'm/s', true)}
+          </SetupSection>
+
+          {/* 3. VENTILAÇÃO ENTRADA DE AR */}
+          <SetupSection icon={Fan} title="Entrada de ar" note="em m/s">
+            <div className={`${MATRIX_ROW} bg-sunken text-xs font-semibold text-ink-2`}>
+              <span />
+              <span className="text-right">Lado 01 (Fornos)</span>
+              <span className="text-right">Lado 02</span>
+            </div>
+            {['Frente', 'Centro', 'Fundo'].map((ponto, pIdx) => (
+              <div key={ponto} className={MATRIX_ROW}>
+                <span className="text-sm text-ink-2">P{pIdx + 1} {ponto}</span>
+                <span className="text-right">{renderCell(`vent_ar_l1_p${pIdx + 1}` as keyof SetupAviario)}</span>
+                <span className="text-right">{renderCell(`vent_ar_l2_p${pIdx + 1}` as keyof SetupAviario)}</span>
+              </div>
+            ))}
+            {renderRow('Média entrada', 'vent_ar_media', 'm/s', true)}
+          </SetupSection>
+
+          {/* 4. RECURSOS HÍDRICOS */}
+          <SetupSection icon={Droplets} title="Água e armazenamento">
+            {renderRow('Poço 1', 'vazao_poco_1', 'L/h')}
+            {renderRow('Poço 2', 'vazao_poco_2', 'L/h')}
+            {renderRow('Entrada galpão', 'entrada_agua_galpao', 'L/h')}
+            {renderRow('Armazenamento', 'armazenamento_agua', 'L')}
+          </SetupSection>
+        </div>
+
+        {/* COLUNA DIREITA */}
+        <div className="space-y-4 sm:space-y-6 min-w-0">
+
+          {/* 5. ILUMINAÇÃO / LUX */}
+          <SetupSection icon={Sun} title="Iluminação">
+            {renderRow('Sob lâmpada', 'iluminacao_sob_lampada', 'lux')}
+            {renderRow('Lateral', 'iluminacao_lateral', 'lux')}
+            {renderRow('Triângulo', 'iluminacao_triangulo', 'lux')}
+            {renderRow('Lux 100%', 'lux_100', 'lux', true)}
+          </SetupSection>
+
+          {/* 6. PLACA EVAPORATIVA */}
+          <SetupSection icon={Layers} title="Placa evaporativa">
+            {renderRow('Tamanho', 'tamanho_placa', 'm²')}
+            {renderRow('Tempo p/ molhar', 'tempo_molhar_placa', 'min')}
+          </SetupSection>
+
+          {/* 7. DIMENSÕES DO GALPÃO */}
+          <SetupSection icon={Ruler} title="Dimensões do galpão">
+            {renderRow('Comprimento', 'comprimento_galpao', 'm')}
+            {renderRow('Largura', 'largura_galpao', 'm')}
+            {renderRow('Altura frente', 'altura_frente', 'm')}
+            {renderRow('Altura meio', 'altura_meio', 'm')}
+            {renderRow('Altura fundo', 'altura_fundo', 'm')}
+            {renderRow('Altura média', 'altura_media', 'm', true)}
+          </SetupSection>
+
+          {/* 8. ALARMES */}
+          <SetupSection icon={Bell} title="Painel de alarmes">
+            <div className={`${MATRIX_ROW} bg-sunken text-xs font-semibold text-ink-2`}>
+              <span />
+              <span className="text-right">Possui</span>
+              <span className="text-right">Funcionando</span>
+            </div>
+            {[
+              { label: 'Casa', field: 'alarme_casa', funcField: 'alarme_casa_func' },
+              { label: 'Aviário', field: 'alarme_aviario', funcField: 'alarme_aviario_func' },
+              { label: 'Caixas central', field: 'alarme_caixas', funcField: 'alarme_caixas_func' }
+            ].map((alarm) => (
+              <div key={alarm.field} className={MATRIX_ROW}>
+                <span className="text-sm text-ink-2">{alarm.label}</span>
+                <span className="text-right">{renderBooleanBadge(alarm.field as keyof SetupAviario)}</span>
+                <span className="text-right">{renderBooleanBadge(alarm.funcField as keyof SetupAviario)}</span>
+              </div>
+            ))}
+          </SetupSection>
+        </div>
+      </div>
+
+      <div className="px-4 sm:px-6 pb-4 sm:pb-6 space-y-4 sm:space-y-6">
+        {/* ========================================================================= */}
+        {/* 9. OBSERVAÇÕES DO SETUP                                                   */}
+        {/* ========================================================================= */}
+        <SetupSection icon={FileText} title="Observações do setup">
+          <div className="p-4">
+            {isEditing ? (
+              <>
+                <textarea
+                  value={formData.observacoes || ''}
+                  onChange={(e) => handleFieldChange('observacoes', e.target.value)}
+                  placeholder="Digite aqui as observações técnicas sobre o setup do aviário..."
+                  aria-label="Observações do setup"
+                  rows={4}
+                  className="w-full bg-surface border border-line-strong rounded-lg p-3 text-sm text-ink placeholder-ink-3 focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/30 transition-colors resize-y"
+                />
+                <p className="mt-1 text-xs text-ink-3">
+                  Esta observação será impressa na Ficha Técnica e mantida nas futuras revisões.
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-ink whitespace-pre-wrap leading-relaxed max-w-prose">
+                {setup.observacoes ? (
+                  setup.observacoes
+                ) : (
+                  <span className="text-ink-3">Nenhuma observação técnica registrada.</span>
+                )}
+              </p>
+            )}
+          </div>
+        </SetupSection>
+
+        {/* ========================================================================= */}
+        {/* 10. EVIDÊNCIAS FOTOGRÁFICAS DO SETUP                                      */}
+        {/* ========================================================================= */}
+        <SetupSection icon={Camera} title="Evidências fotográficas" note="obrigatória">
+          <div className="p-4 space-y-4">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
+              <span className="tabular-nums">
+                {fotos.length} {fotos.length === 1 ? 'foto vinculada' : 'fotos vinculadas'}
+              </span>
+              {fotos.length === 0 ? (
+                <span className="font-semibold text-amber-800">Pendente de Foto</span>
+              ) : fotos.every(f => f.url && f.url.startsWith('http') && f.status === 'saved') ? (
+                <span className="font-semibold text-emerald-800 flex items-center gap-1.5">
+                  <Cloud className="w-4 h-4" /> Armazenadas no Storage
+                </span>
+              ) : (
+                <span className="font-semibold text-accent">
+                  {fotos.filter(f => !f.url?.startsWith('http') || f.status !== 'saved').length} pendente(s) de envio
+                </span>
+              )}
+            </div>
+
+            {/* MODO EDIÇÃO: BOTÃO DE UPLOAD E CONTROLE */}
+            {isEditing && (
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={handlePhotoUpload}
+                    className="hidden"
+                    id="setup-photo-input"
+                  />
+                  <label
+                    htmlFor="setup-photo-input"
+                    className={`inline-flex items-center justify-center gap-2 min-h-11 px-4 rounded-lg text-sm font-semibold transition-colors shrink-0 ${
+                      isProcessingPhotos
+                        ? 'bg-sunken text-ink-3 cursor-not-allowed'
+                        : 'bg-surface text-accent border border-accent hover:bg-accent-soft cursor-pointer'
+                    }`}
+                  >
+                    <UploadCloud className="w-4 h-4" />
+                    <span>{isProcessingPhotos ? 'Processando Imagens...' : 'Anexar Fotos do Dispositivo'}</span>
+                  </label>
+
+                  <span className="text-sm text-ink-3">
+                    Selecione uma ou mais fotos do setup (galpão, placas, painel, exaustores).
+                  </span>
+                </div>
+
+                {fotos.length === 0 && (
+                  <div className="p-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-800 text-sm flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>É obrigatório anexar pelo menos uma foto para salvar este setup.</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* GRADE DE MINIATURAS DAS FOTOS */}
+            {fotos.length === 0 ? (
+              <p className="text-sm text-ink-3">Nenhuma evidência fotográfica anexada para este aviário.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3">
+                {fotos.map((foto, idx) => (
+                  <div key={foto.id || idx} className="rounded-lg overflow-hidden border border-line bg-surface">
+                    <div className="relative">
+                      <button
+                        type="button"
+                        onClick={() => setPreviewPhoto(foto)}
+                        className="block w-full aspect-[4/3] bg-sunken"
+                        title="Ampliar Foto"
+                      >
+                        <img
+                          src={foto.url}
+                          alt={foto.nome || `Evidência ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                      </button>
+                      {isEditing && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemovePhoto(foto.id)}
+                          className="absolute top-1.5 right-1.5 w-11 h-11 lg:w-9 lg:h-9 flex items-center justify-center rounded-lg bg-rose-700 hover:bg-rose-800 text-white transition-colors"
+                          title="Remover Imagem"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                    <div className="px-2.5 py-2">
+                      <p className="text-xs font-medium text-ink truncate">{foto.nome || `Foto ${idx + 1}`}</p>
+                      {/* Status no Storage */}
+                      {foto.url?.startsWith('http') && foto.status === 'saved' ? (
+                        <p className="text-xs text-emerald-800 flex items-center gap-1"><Cloud className="w-3 h-3" /> Storage</p>
+                      ) : foto.status === 'uploading' ? (
+                        <p className="text-xs text-amber-800 flex items-center gap-1"><Loader2 className="w-3 h-3 animate-spin" /> Enviando...</p>
+                      ) : foto.status === 'error' ? (
+                        <p className="text-xs text-rose-800 flex items-center gap-1"><AlertCircle className="w-3 h-3" /> Erro</p>
+                      ) : (
+                        <p className="text-xs text-accent">Novo anexo</p>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </SetupSection>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* ERRO DE VALIDAÇÃO E BARRA DE SALVAR (sempre visíveis durante a edição)    */}
+      {/* ========================================================================= */}
+      {(isEditing || validationError) && (
+        <div className="no-print sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] lg:bottom-0 z-20 bg-surface border-t border-line-strong rounded-b-xl p-3 sm:px-6 space-y-3">
+          {validationError && (
+            <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-sm flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5 max-h-28 overflow-y-auto">
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <div>
+                  <p className="font-semibold">Não foi possível salvar o setup</p>
+                  <p>{validationError}</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                aria-label="Fechar aviso"
+                className="shrink-0 w-9 h-9 -m-1 flex items-center justify-center rounded-lg hover:bg-rose-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+          {isEditing && (
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-3">
               <button
                 type="button"
                 onClick={() => {
@@ -382,7 +824,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
                   setIsEditing(false);
                 }}
                 disabled={isSaving}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all flex items-center justify-center gap-2"
+                className={`${actionClass} disabled:opacity-50`}
               >
                 <RotateCcw className="w-4 h-4" /> Cancelar
               </button>
@@ -390,648 +832,33 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
                 type="button"
                 onClick={handleSave}
                 disabled={isSaving}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-lg shadow-emerald-600/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+                className="min-h-11 px-6 rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
               >
                 <Save className="w-4 h-4" /> {isSaving ? 'Salvando...' : 'Salvar'}
               </button>
-            </>
-          ) : (
-            <>
-              {canEdit && (
-                <button
-                  type="button"
-                  onClick={() => setIsEditing(true)}
-                  className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition-all flex items-center justify-center gap-2"
-                >
-                  <Edit3 className="w-4 h-4" /> Editar
-                </button>
-              )}
-              {isSuperOrAdmin && (
-                <button
-                  type="button"
-                  onClick={() => setIsConfirmingDefault(true)}
-                  className="min-h-[44px] px-3.5 rounded-xl text-sm font-semibold text-emerald-300 hover:text-white bg-emerald-500/10 hover:bg-emerald-600/80 border border-emerald-500/30 hover:border-emerald-400 transition-all flex items-center justify-center gap-1.5 active:scale-95 shadow-sm"
-                  title="Atribuir Parâmetros Técnicos Padrão Bello Alimentos"
-                >
-                  <Sliders className="w-4 h-4 text-emerald-400" />
-                  <span>Atribuir Padrão</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setIsHistoryModalOpen(true)}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-sky-200 bg-slate-800 hover:bg-sky-600 hover:text-white border border-slate-700 hover:border-sky-500/50 shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
-                title="Histórico de Auditoria & Versões Anteriores"
-              >
-                <History className="w-4 h-4 text-sky-400" />
-                <span>Auditoria</span>
-                {historicoList.length > 0 && (
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold font-mono border border-sky-500/30">
-                    {historicoList.length}
-                  </span>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsPrintModalOpen(true)}
-                className="min-h-[44px] px-4 rounded-xl text-sm font-semibold text-slate-200 bg-slate-800 hover:bg-sky-600 hover:text-white border border-slate-700 hover:border-sky-500/50 shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
-              >
-                <Printer className="w-4 h-4 text-sky-400" /> PDF
-              </button>
-            </>
+            </div>
           )}
         </div>
-      </div>
-
-      {/* Banner de Erro de Validação */}
-      {validationError && (
-        <div className="p-4 rounded-2xl bg-rose-950/80 border border-rose-500/60 text-rose-200 text-xs flex items-center justify-between gap-3 shadow-xl animate-fade-in">
-          <div className="flex items-center gap-2.5">
-            <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
-            <div>
-              <p className="font-bold text-rose-100">Não foi possível salvar o setup</p>
-              <p className="text-[11px] text-rose-300 mt-0.5">{validationError}</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setValidationError(null)}
-            className="text-rose-400 hover:text-white p-1 text-xs font-bold"
-          >
-            ✕
-          </button>
-        </div>
       )}
-
-      {/* ========================================================================= */}
-      {/* CABEÇALHO DO LAUDO (Responsivo: Logo vai para o topo no mobile)           */}
-      {/* ========================================================================= */}
-      <div className="border-2 border-slate-700/80 rounded-2xl p-4 md:p-5 bg-slate-950/70 relative">
-        <div className="flex flex-col md:grid md:grid-cols-12 gap-4 items-start md:items-center">
-          
-          <div className="md:col-span-8 space-y-3 w-full">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-              <span className="text-[10px] md:text-xs font-black text-sky-400 tracking-wider">PRODUTOR:</span>
-              <span className="text-base md:text-lg font-black text-white tracking-wide uppercase break-words">
-                {aviario.produtor?.nome || 'Não informado'}
-              </span>
-            </div>
-
-            <div className="flex flex-col sm:flex-row flex-wrap gap-3 md:gap-6 text-xs md:text-sm text-slate-300">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-slate-500 text-[10px] md:text-xs">AVIÁRIO:</span>
-                <span className="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-500/40 text-sky-300 font-mono font-bold text-sm md:text-base">
-                  {aviario.numero_instalacao}
-                </span>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                <span className="font-bold text-slate-500 text-[10px] md:text-xs">TÉCNICO:</span>
-                {isEditing ? (
-                  <select
-                    value={selectedTecnicoId}
-                    onChange={(e) => setSelectedTecnicoId(e.target.value)}
-                    className="w-full sm:w-auto bg-slate-900 border border-sky-500/50 rounded-lg px-3 py-2 text-sm text-sky-300 font-semibold focus:ring-2 focus:ring-sky-500/30 outline-none"
-                  >
-                    <option value="">-- Selecione --</option>
-                    {allTecnicos.map(t => (
-                      <option key={t.id} value={t.id}>{t.nome}</option>
-                    ))}
-                  </select>
-                ) : (
-                  <span className="font-semibold text-amber-300 flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5 md:hidden" />
-                    {aviario.tecnico?.nome || 'Não vinculado'}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Informações de Auditoria: Criador e Última Alteração */}
-            {(primeiroRegistro || setup.created_by_name || setup.created_at) && (
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-3 border-t border-slate-800/80 text-[11px]">
-                <div className="flex items-center gap-1.5 text-slate-400">
-                  <span className="text-slate-500 font-bold text-[10px] uppercase">1º Cadastro:</span>
-                  <span className="text-emerald-400 font-semibold">
-                    {primeiroRegistro?.usuario_nome || setup.created_by_name || currentCompany.nome}
-                  </span>
-                  {(primeiroRegistro?.created_at || setup.created_at) && (
-                    <span className="text-slate-500 font-mono text-[10px]">
-                      em {formatHeaderDate(primeiroRegistro?.created_at || setup.created_at)}
-                    </span>
-                  )}
-                </div>
-
-                {((ultimoRegistro && ultimoRegistro.versao > 1) || (setup.updated_by_name && setup.updated_by_name !== (primeiroRegistro?.usuario_nome || setup.created_by_name))) && (
-                  <div className="flex items-center gap-1.5 text-slate-400">
-                    <span className="text-slate-500 font-bold text-[10px] uppercase">• Último Ajuste:</span>
-                    <span className="text-sky-300 font-semibold">
-                      {ultimoRegistro ? `${ultimoRegistro.usuario_nome} (v${ultimoRegistro.versao})` : setup.updated_by_name}
-                    </span>
-                    {(ultimoRegistro?.created_at || setup.updated_at) && (
-                      <span className="text-slate-500 font-mono text-[10px]">
-                        em {formatHeaderDate(ultimoRegistro?.created_at || setup.updated_at)}
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => setIsHistoryModalOpen(true)}
-                  className="text-sky-400 hover:text-sky-300 underline font-semibold flex items-center gap-1 ml-auto text-[11px]"
-                >
-                  <History className="w-3 h-3" /> Ver histórico ({historicoList.length})
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="md:col-span-4 flex justify-start md:justify-end items-center w-full mt-2 md:mt-0 pt-3 md:pt-0 border-t md:border-t-0 border-slate-800">
-            <div className="flex flex-col items-end">
-              <CompanyLogo
-                company={currentCompany}
-                variant="card"
-                className="h-9 w-auto"
-                containerClassName="h-12 w-auto min-w-[90px] max-w-[150px] px-2.5 py-1 shadow-lg shadow-black/20 border transition-all"
-                withBorder
-              />
-              <div className="text-[9px] md:text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-1.5">
-                {currentCompany.nome} • Setup
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* GRADE DE SETUP TÉCNICO (Grid responsivo: 1 col mobile, 2 col desktop)     */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-        
-        {/* COLUNA ESQUERDA */}
-        <div className="space-y-4 md:space-y-6">
-          
-          {/* 1. PRESSÃO VEDAÇÃO & TRABALHO */}
-          <div className="border border-slate-700/80 rounded-2xl overflow-hidden bg-slate-950/40">
-            <div className="flex flex-col md:grid md:grid-cols-2 md:divide-x md:divide-slate-700/80">
-              
-              {/* Pressão Vedação */}
-              <div className="p-4 md:p-3 border-b md:border-b-0 border-slate-800">
-                <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider mb-3 md:mb-2">
-                  <Gauge className="w-3.5 h-3.5" /> Vedação
-                </div>
-                <div className="space-y-2 md:space-y-1.5 text-xs">
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>Nº EXAUSTOR:</span> {renderCell('pressao_vedacao_exaustor')}
-                  </div>
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>MANÔMETRO:</span> {renderCell('pressao_vedacao_manometro')}
-                  </div>
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>PAINEL:</span> {renderCell('pressao_vedacao_painel')}
-                  </div>
-                  <div className="flex justify-between items-center text-sky-300 font-bold pt-2 md:pt-1 border-t border-slate-800/80">
-                    <span>MÉDIA:</span> {renderCell('pressao_vedacao_media')}
-                  </div>
-                </div>
-              </div>
-
-              {/* Pressão de Trabalho */}
-              <div className="p-4 md:p-3">
-                <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider mb-3 md:mb-2">
-                  <Gauge className="w-3.5 h-3.5" /> Trabalho
-                </div>
-                <div className="space-y-2 md:space-y-1.5 text-xs">
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>Nº EXAUSTOR:</span> {renderCell('pressao_trabalho_exaustor')}
-                  </div>
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>MANÔMETRO:</span> {renderCell('pressao_trabalho_manometro')}
-                  </div>
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>PAINEL:</span> {renderCell('pressao_trabalho_painel')}
-                  </div>
-                  <div className="flex justify-between items-center text-sky-300 font-bold pt-2 md:pt-1 border-t border-slate-800/80">
-                    <span>MÉDIA:</span> {renderCell('pressao_trabalho_media')}
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-
-          {/* 2. VENTILAÇÃO TOTAL */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2">
-              <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider">
-                <Wind className="w-3.5 h-3.5" /> Ventilação Total
-              </div>
-              <div className="flex items-center gap-2 text-xs bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800 w-fit">
-                <span className="text-slate-400">QTD. EXAUSTORES:</span>
-                {renderCell('qtd_exaustores', 'un')}
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs">
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="block text-[10px] text-slate-500 mb-1">LATERAL DIR.</span>
-                {renderCell('ventilacao_dir', 'm/s')}
-              </div>
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="block text-[10px] text-slate-500 mb-1">MEIO</span>
-                {renderCell('ventilacao_meio', 'm/s')}
-              </div>
-              <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                <span className="block text-[10px] text-slate-500 mb-1">LATERAL ESQ.</span>
-                {renderCell('ventilacao_esq', 'm/s')}
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center text-xs text-sky-300 font-bold pt-1">
-              <span>MÉDIA DE VENTO:</span>
-              {renderCell('ventilacao_media', 'm/s')}
-            </div>
-          </div>
-
-          {/* 3. VENTILAÇÃO ENTRADA DE AR */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3">
-            <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider border-b border-slate-800 pb-2">
-              <Fan className="w-3.5 h-3.5" /> Entrada de Ar
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-              {['Lado 01 (Fornos)', 'Lado 02'].map((lado, idx) => {
-                const prefix = idx === 0 ? 'l1' : 'l2';
-                const colorClass = idx === 0 ? 'text-amber-400' : 'text-sky-400';
-                return (
-                  <div key={lado} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-                    <span className={`block font-bold ${colorClass} text-[11px] border-b border-slate-800 pb-1`}>
-                      {lado}
-                    </span>
-                    {['Frente', 'Centro', 'Fundo'].map((ponto, pIdx) => (
-                      <div key={ponto} className="flex justify-between items-center text-slate-400">
-                        <span>P{pIdx + 1} {ponto}:</span>
-                        {renderCell(`vent_ar_${prefix}_p${pIdx + 1}` as keyof SetupAviario, 'm/s')}
-                      </div>
-                    ))}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="flex justify-between items-center text-xs text-sky-300 font-bold pt-1">
-              <span>MÉDIA ENTRADA:</span>
-              {renderCell('vent_ar_media', 'm/s')}
-            </div>
-          </div>
-
-          {/* 4. RECURSOS HÍDRICOS */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3 text-xs">
-            <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider border-b border-slate-800 pb-2">
-              <Droplets className="w-3.5 h-3.5" /> Água & Armazenamento
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {[
-                { label: 'POÇO 1', field: 'vazao_poco_1', unit: 'L/h' },
-                { label: 'POÇO 2', field: 'vazao_poco_2', unit: 'L/h' },
-                { label: 'ENTRADA GALPÃO', field: 'entrada_agua_galpao', unit: 'L/h' },
-                { label: 'ARMAZENAMENTO', field: 'armazenamento_agua', unit: 'L' }
-              ].map(item => (
-                <div key={item.field} className="flex justify-between items-center text-slate-400 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                  <span className="font-medium">{item.label}:</span>
-                  {renderCell(item.field as keyof SetupAviario, item.unit)}
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-
-        {/* COLUNA DIREITA */}
-        <div className="space-y-4 md:space-y-6">
-          
-          {/* 5. ILUMINAÇÃO / LUX */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3 text-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2">
-              <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider">
-                <Sun className="w-3.5 h-3.5" /> Iluminação
-              </div>
-              <div className="flex items-center gap-2 bg-slate-900/80 px-2 py-1 rounded-lg border border-slate-800 w-fit">
-                <span className="text-slate-400">LUX 100%:</span>
-                {renderCell('lux_100', 'lux')}
-              </div>
-            </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-              {[
-                { label: 'SOB LÂMPADA', field: 'iluminacao_sob_lampada' },
-                { label: 'LATERAL', field: 'iluminacao_lateral' },
-                { label: 'TRIÂNGULO', field: 'iluminacao_triangulo' }
-              ].map(item => (
-                <div key={item.field} className="p-3 rounded-xl bg-slate-900/80 border border-slate-800">
-                  <span className="block text-[10px] text-slate-500 mb-1">{item.label}</span>
-                  {renderCell(item.field as keyof SetupAviario, 'lux')}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* 6. PLACA EVAPORATIVA */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3 text-xs">
-            <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider border-b border-slate-800 pb-2">
-              <Sparkles className="w-3.5 h-3.5" /> Placa Evaporativa
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="flex justify-between items-center text-slate-400 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                <span>TAMANHO:</span>
-                {renderCell('tamanho_placa', 'm²')}
-              </div>
-              <div className="flex justify-between items-center text-slate-400 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                <span>TEMPO P/ MOLHAR:</span>
-                {renderCell('tempo_molhar_placa', 'min')}
-              </div>
-            </div>
-          </div>
-
-          {/* 7. DIMENSÕES DO GALPÃO */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3 text-xs">
-            <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider border-b border-slate-800 pb-2">
-              <Ruler className="w-3.5 h-3.5" /> Dimensões
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="flex justify-between items-center text-slate-400 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                <span>COMPRIMENTO:</span>
-                {renderCell('comprimento_galpao', 'm')}
-              </div>
-              <div className="flex justify-between items-center text-slate-400 p-3 rounded-xl bg-slate-900/60 border border-slate-800">
-                <span>LARGURA:</span>
-                {renderCell('largura_galpao', 'm')}
-              </div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-              <span className="block font-bold text-sky-300 text-[11px] uppercase">Altura do Galpão</span>
-              <div className="grid grid-cols-3 gap-2 text-center">
-                {['Frente', 'Meio', 'Fundo'].map((local) => {
-                  const field = `altura_${local.toLowerCase()}` as keyof SetupAviario;
-                  return (
-                    <div key={local} className="p-2 rounded-lg bg-slate-950/50 border border-slate-800/50">
-                      <span className="block text-[10px] text-slate-500 mb-1">{local}</span>
-                      {renderCell(field, 'm')}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="flex justify-between items-center text-sky-300 font-bold pt-2 border-t border-slate-800">
-                <span>MÉDIA:</span>
-                {renderCell('altura_media', 'm')}
-              </div>
-            </div>
-          </div>
-
-          {/* 8. ALARMES (Transformado de Tabela para Cards Responsivos) */}
-          <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3 text-xs">
-            <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider border-b border-slate-800 pb-2">
-              <Bell className="w-3.5 h-3.5" /> Painel de Alarmes
-            </div>
-
-            <div className="space-y-3">
-              {/* Cabeçalho (Apenas Desktop) */}
-              <div className="hidden md:grid grid-cols-12 gap-2 text-[10px] uppercase font-bold text-slate-500 border-b border-slate-800 pb-2 px-2">
-                <div className="col-span-4">Tipo de Alarme</div>
-                <div className="col-span-4 text-center">Possui</div>
-                <div className="col-span-4 text-center">Funcionando</div>
-              </div>
-
-              {/* Linhas de Alarme (Cards no Mobile, Linhas no Desktop) */}
-              {[
-                { label: 'ALARME NA CASA', field: 'alarme_casa', funcField: 'alarme_casa_func' },
-                { label: 'ALARME NO AVIÁRIO', field: 'alarme_aviario', funcField: 'alarme_aviario_func' },
-                { label: 'ALARME CAIXAS CENTRAL', field: 'alarme_caixas', funcField: 'alarme_caixas_func' }
-              ].map((alarm, idx) => (
-                <div key={idx} className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-2 items-center p-3 md:p-2 rounded-xl md:rounded-none bg-slate-900/60 md:bg-transparent border border-slate-800 md:border-0">
-                  <div className="col-span-12 md:col-span-4 font-bold text-white md:py-1.5 flex items-center gap-2">
-                    <Bell className="w-3 h-3 text-slate-500 md:hidden" />
-                    {alarm.label}
-                  </div>
-                  <div className="col-span-6 md:col-span-4 flex flex-col md:flex-row justify-between md:justify-center items-center gap-1">
-                    <span className="md:hidden text-[10px] text-slate-500 uppercase font-bold">Possui:</span>
-                    {renderBooleanBadge(alarm.field as keyof SetupAviario)}
-                  </div>
-                  <div className="col-span-6 md:col-span-4 flex flex-col md:flex-row justify-between md:justify-center items-center gap-1">
-                    <span className="md:hidden text-[10px] text-slate-500 uppercase font-bold">Funcionando:</span>
-                    {renderBooleanBadge(alarm.funcField as keyof SetupAviario)}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 9. OBSERVAÇÕES DO SETUP (Campo Multilinha Conforme Item 8 do Escopo)       */}
-      {/* ========================================================================= */}
-      <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider">
-          <FileText className="w-3.5 h-3.5" /> Observações do Setup
-        </div>
-
-        {isEditing ? (
-          <div className="space-y-1">
-            <textarea
-              value={formData.observacoes || ''}
-              onChange={(e) => handleFieldChange('observacoes', e.target.value)}
-              placeholder="Digite aqui as observações técnicas sobre o setup do aviário..."
-              rows={3}
-              className="w-full bg-slate-900 border border-sky-500/50 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-400/50 transition-all font-sans resize-y"
-            />
-            <span className="text-[10px] text-slate-500 block text-right">
-              Esta observação será impressa na Ficha Técnica e mantida nas futuras revisões.
-            </span>
-          </div>
-        ) : (
-          <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-300 min-h-[50px] whitespace-pre-wrap leading-relaxed">
-            {setup.observacoes ? (
-              setup.observacoes
-            ) : (
-              <span className="text-slate-500 italic">Nenhuma observação técnica registrada.</span>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 10. EVIDÊNCIAS FOTOGRÁFICAS DO SETUP (Conforme Itens 5 e 6 do Escopo)      */}
-      {/* ========================================================================= */}
-      <div className="border border-slate-700/80 rounded-2xl p-4 bg-slate-950/40 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-2">
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5 text-xs font-black text-sky-400 uppercase tracking-wider">
-              <Camera className="w-3.5 h-3.5" /> Evidências Fotográficas do Setup
-            </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-rose-500/10 text-rose-300 border border-rose-500/20">
-              Obrigatória
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] font-mono text-slate-400">
-              {fotos.length} {fotos.length === 1 ? 'foto vinculada' : 'fotos vinculadas'}
-            </span>
-            {fotos.length === 0 ? (
-              <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                Pendente de Foto
-              </span>
-            ) : fotos.every(f => f.url && f.url.startsWith('http') && f.status === 'saved') ? (
-              <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20 flex items-center gap-1">
-                <Cloud className="w-3 h-3" /> Armazenadas no Storage
-              </span>
-            ) : (
-              <span className="text-[10px] text-sky-400 font-bold bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/20 flex items-center gap-1">
-                ● {fotos.filter(f => !f.url?.startsWith('http') || f.status !== 'saved').length} pendente(s) de envio
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* MODO EDIÇÃO: BOTÃO DE UPLOAD E CONTROLE */}
-        {isEditing && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handlePhotoUpload}
-                className="hidden"
-                id="setup-photo-input"
-              />
-              <label
-                htmlFor="setup-photo-input"
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-md active:scale-95 ${
-                  isProcessingPhotos
-                    ? 'bg-slate-800 text-slate-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white'
-                }`}
-              >
-                <UploadCloud className="w-4 h-4" />
-                <span>{isProcessingPhotos ? 'Processando Imagens...' : '+ Anexar Fotos do Dispositivo'}</span>
-              </label>
-
-              <span className="text-[11px] text-slate-400">
-                Selecione uma ou mais fotos do setup (galpão, placas, painel, exaustores).
-              </span>
-            </div>
-
-            {fotos.length === 0 && (
-              <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-amber-300 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
-                <span>É obrigatório anexar pelo menos uma foto para salvar este setup.</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* GRADE DE MINIATURAS DAS FOTOS */}
-        {fotos.length === 0 ? (
-          <div className="py-8 text-center text-slate-500 text-xs italic bg-slate-900/50 rounded-xl border border-slate-800/80">
-            Nenhuma evidência fotográfica anexada para este aviário.
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 pt-1">
-            {fotos.map((foto, idx) => (
-              <div
-                key={foto.id || idx}
-                className="group relative rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-video shadow-md hover:border-sky-400 transition-all flex flex-col justify-end"
-              >
-                <img
-                  src={foto.url}
-                  alt={foto.nome || `Evidência ${idx + 1}`}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
-                  loading="lazy"
-                />
-
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
-
-                {/* Badge de Status no Storage */}
-                <div className="absolute top-2 left-2 z-10 pointer-events-none">
-                  {foto.url?.startsWith('http') && foto.status === 'saved' ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-950/85 text-emerald-300 border border-emerald-500/30 backdrop-blur shadow">
-                      <Cloud className="w-2.5 h-2.5" /> Storage
-                    </span>
-                  ) : foto.status === 'uploading' ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-950/85 text-amber-300 border border-amber-500/30 backdrop-blur shadow animate-pulse">
-                      <Loader2 className="w-2.5 h-2.5 animate-spin" /> Enviando...
-                    </span>
-                  ) : foto.status === 'error' ? (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-950/85 text-rose-300 border border-rose-500/30 backdrop-blur shadow">
-                      <AlertCircle className="w-2.5 h-2.5" /> Erro
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-sky-950/85 text-sky-300 border border-sky-500/30 backdrop-blur shadow">
-                      Novo anexo
-                    </span>
-                  )}
-                </div>
-
-                {/* Botões de Ação na Miniatura */}
-                <div className="relative z-10 p-2 flex items-center justify-between gap-1">
-                  <span className="text-[10px] text-white font-bold truncate drop-shadow">
-                    {foto.nome || `Foto ${idx + 1}`}
-                  </span>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setPreviewPhoto(foto)}
-                      className="p-1 rounded bg-black/60 hover:bg-sky-600 text-white transition-all cursor-pointer"
-                      title="Ampliar Foto"
-                    >
-                      <ZoomIn className="w-3.5 h-3.5" />
-                    </button>
-
-                    {isEditing && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemovePhoto(foto.id)}
-                        className="p-1 rounded bg-rose-600/80 hover:bg-rose-500 text-white transition-all cursor-pointer"
-                        title="Remover Imagem"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* MODAL DE VISUALIZAÇÃO AMPLIADA DA FOTO */}
       {previewPhoto && (
         <div 
           onClick={() => setPreviewPhoto(null)}
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fade-in cursor-zoom-out"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/90 animate-fade-in cursor-zoom-out"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-700 rounded-2xl overflow-hidden shadow-2xl flex flex-col"
+            className="max-w-4xl max-h-[90vh] bg-surface border border-line rounded-xl overflow-hidden shadow-2xl flex flex-col"
           >
-            <div className="p-3 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
-              <span className="text-xs font-bold text-white truncate">
+            <div className="p-3 bg-sunken border-b border-line flex items-center justify-between">
+              <span className="text-sm font-semibold text-ink truncate">
                 {previewPhoto.nome || 'Evidência Fotográfica do Setup'}
               </span>
               <button
                 type="button"
                 onClick={() => setPreviewPhoto(null)}
-                className="text-slate-400 hover:text-white p-1 text-xs"
+                className="shrink-0 w-11 h-11 flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-line text-sm"
               >
                 ✕
               </button>
@@ -1070,19 +897,19 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
 
       {/* MODAL DE CONFIRMAÇÃO DE ATRIBUIÇÃO DE PADRÃO */}
       {isConfirmingDefault && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-slate-900 border-2 border-emerald-500/50 rounded-2xl p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center gap-3 text-emerald-400">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-ink/50 animate-fade-in">
+          <div className="w-full max-w-lg bg-surface border-2 border-emerald-300 rounded-xl p-6 space-y-4 shadow-2xl max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <div className="flex items-center gap-3 text-emerald-800">
               <Sliders className="w-6 h-6 shrink-0" />
-              <h3 className="text-base font-black text-white">Atribuir Parâmetros Padrão</h3>
+              <h3 className="text-base font-semibold text-ink">Atribuir Parâmetros Padrão</h3>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Você está prestes a aplicar os <strong>Parâmetros Padrão Recomendados da {currentCompany.nome}</strong> para o aviário <strong className="text-sky-300 font-mono">{aviario.numero_instalacao}</strong> do produtor <strong className="text-white uppercase">{aviario.produtor?.nome}</strong>.
+            <p className="text-sm text-ink-2 leading-relaxed">
+              Você está prestes a aplicar os <strong>Parâmetros Padrão Recomendados da {currentCompany.nome}</strong> para o aviário <strong className="text-accent tabular-nums">{aviario.numero_instalacao}</strong> do produtor <strong className="text-ink uppercase">{aviario.produtor?.nome}</strong>.
             </p>
 
-            <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs space-y-1.5 text-slate-300 font-mono">
-              <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider font-sans mb-1">
+            <div className="p-3.5 rounded-lg bg-sunken border border-line text-sm space-y-1.5 text-ink-2 tabular-nums">
+              <div className="text-xs font-semibold text-emerald-800 font-sans mb-1">
                 Valores Técnicos de Referência que serão aplicados:
               </div>
               <div>• Vedação: 15 Pa | Trabalho: 25 Pa</div>
@@ -1094,7 +921,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
               <div>• Alarmes: Todos ativos e funcionando</div>
             </div>
 
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-sm text-emerald-800">
               Esta ação substituirá os parâmetros atuais da ficha e salvará um novo registro de auditoria. (Permitido apenas para Super Admin e Administrador).
             </div>
 
@@ -1103,7 +930,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
                 type="button"
                 onClick={() => setIsConfirmingDefault(false)}
                 disabled={isApplyingDefault}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all"
+                className="px-4 py-2 rounded-lg text-sm font-semibold text-ink-2 hover:text-ink bg-sunken hover:bg-line transition-all"
               >
                 Cancelar
               </button>
@@ -1111,7 +938,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
                 type="button"
                 onClick={handleApplyDefaultValues}
                 disabled={isApplyingDefault}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 transition-all shadow-lg shadow-emerald-600/20 flex items-center gap-2 active:scale-95"
+                className="px-5 py-2 rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition-all flex items-center gap-2"
               >
                 <Check className="w-4 h-4" />
                 {isApplyingDefault ? 'Aplicando Padrão...' : 'Confirmar e Atribuir'}

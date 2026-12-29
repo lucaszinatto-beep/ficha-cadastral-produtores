@@ -183,14 +183,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
   if (currentUserLevel < 80) {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
-        <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md shadow-2xl p-6 text-center">
-          <AlertCircle className="w-12 h-12 text-rose-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-white mb-2">Acesso Negado</h2>
-          <p className="text-slate-400 mb-6 text-sm">Apenas administradores podem acessar a gestão de usuários.</p>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4">
+        <div className="bg-surface border border-line rounded-xl w-full max-w-md shadow-2xl p-6 text-center max-h-[calc(100dvh-2rem)] overflow-y-auto">
+          <AlertCircle className="w-12 h-12 text-rose-800 mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-ink mb-2">Acesso Negado</h2>
+          <p className="text-ink-2 mb-6 text-sm">Apenas administradores podem acessar a gestão de usuários.</p>
           <button
             onClick={onClose}
-            className="px-6 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold"
+            className="px-6 py-2 rounded-lg bg-sunken hover:bg-line text-ink font-semibold"
           >
             Fechar
           </button>
@@ -419,32 +419,32 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-in fade-in duration-200">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-5xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/50 p-4 animate-in fade-in duration-200">
+      <div className="bg-surface border border-line rounded-xl w-full max-w-5xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
         
         {/* HEADER */}
-        <div className="flex items-center justify-between p-6 border-b border-slate-800 bg-slate-950/40">
+        <div className="flex items-start sm:items-center justify-between gap-2 p-4 sm:p-6 border-b border-line bg-sunken">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center">
-              <Users className="w-5 h-5 text-sky-400" />
+            <div className="hidden sm:flex w-10 h-10 rounded-xl bg-accent-soft border border-accent/30 items-center justify-center">
+              <Users className="w-5 h-5 text-accent" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-xl font-bold text-white">Gestão de Usuários & Acessos</h2>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h2 className="text-lg sm:text-xl font-semibold text-ink">Gestão de Usuários & Acessos</h2>
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">
                   Isolamento por Painel & Empresa
                 </span>
               </div>
               
               {/* Badge Contextual do Painel e da Empresa Atual */}
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs text-slate-400">Escopo Atual:</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-indigo-950/80 border border-indigo-500/40 text-indigo-300">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                <span className="text-sm text-ink-2">Escopo Atual:</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-sm font-semibold bg-accent-soft border border-accent/30 text-accent">
                   Painel Ficha Cadastral
                 </span>
-                <span className="text-slate-600">•</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-xs font-bold bg-sky-950 border border-sky-500/40 text-sky-300">
-                  <Building2 className="w-3.5 h-3.5 text-sky-400" />
+                <span className="text-ink-3">•</span>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-sm font-semibold bg-accent-soft border border-accent/30 text-accent">
+                  <Building2 className="w-3.5 h-3.5 text-accent" />
                   {currentCompany.nome}
                 </span>
               </div>
@@ -453,7 +453,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="shrink-0 w-11 h-11 flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-line transition-colors"
             title="Fechar"
           >
             <X className="w-5 h-5" />
@@ -462,22 +462,22 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
         {/* FEEDBACK MENSAGENS */}
         {error && (
-          <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between text-rose-400 text-xs">
+          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-300 flex items-center justify-between text-rose-800 text-sm">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
-            <button onClick={() => setError(null)} className="p-1 hover:text-white"><X className="w-4 h-4" /></button>
+            <button onClick={() => setError(null)} className="p-1 hover:text-ink"><X className="w-4 h-4" /></button>
           </div>
         )}
 
         {successMsg && (
-          <div className="mx-6 mt-4 p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-emerald-400 text-xs">
+          <div className="mx-6 mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 flex items-center justify-between text-emerald-800 text-sm">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>{successMsg}</span>
             </div>
-            <button onClick={() => setSuccessMsg(null)} className="p-1 hover:text-white"><X className="w-4 h-4" /></button>
+            <button onClick={() => setSuccessMsg(null)} className="p-1 hover:text-ink"><X className="w-4 h-4" /></button>
           </div>
         )}
 
@@ -486,14 +486,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           {isCreating ? (
             /* SUB-TELA: CADASTRO DE NOVO USUÁRIO */
             <div className="max-w-xl mx-auto space-y-4 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-500/30 flex items-start gap-3">
-                <Info className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div className="text-xs text-sky-200 space-y-1">
-                  <p className="font-bold">Cadastro com Isolamento Multiempresa</p>
+              <div className="p-4 rounded-xl bg-accent-soft border border-accent/30 flex items-start gap-3">
+                <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                <div className="text-sm text-accent space-y-1">
+                  <p className="font-semibold">Cadastro com Isolamento Multiempresa</p>
                   <p>
-                    O usuário será vinculado <strong>exclusivamente</strong> à empresa ativa (<span className="text-white underline">{currentCompany.nome}</span>).
+                    O usuário será vinculado <strong>exclusivamente</strong> à empresa ativa (<span className="text-ink underline">{currentCompany.nome}</span>).
                   </p>
-                  <p className="text-slate-400">
+                  <p className="text-ink-2">
                     Se o e-mail já existir no sistema, ele <strong>não será duplicado</strong>: apenas o acesso a esta empresa será criado.
                   </p>
                 </div>
@@ -501,31 +501,31 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
               <form onSubmit={handleCreateUser} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Nome Completo</label>
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">Nome Completo</label>
                   <input
                     type="text"
                     required
                     value={newFullName}
                     onChange={e => setNewFullName(e.target.value)}
                     placeholder="Ex: Maria da Silva"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm"
+                    className="w-full px-4 py-2.5 rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">E-mail Institucional</label>
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">E-mail Institucional</label>
                   <input
                     type="email"
                     required
                     value={newEmail}
                     onChange={e => setNewEmail(e.target.value)}
                     placeholder="usuario@empresa.com.br"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm"
+                    className="w-full px-4 py-2.5 rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Senha Provisória</label>
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">Senha Provisória</label>
                   <input
                     type="password"
                     required
@@ -533,19 +533,19 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm"
+                    className="w-full px-4 py-2.5 rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                   />
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-xs text-ink-3 mt-1">
                     * Caso o e-mail já exista no sistema, a senha atual do usuário será preservada.
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Cargo nesta Empresa</label>
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">Cargo nesta Empresa</label>
                   <select
                     value={newRole}
                     onChange={e => setNewRole(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm"
+                    className="w-full px-4 py-2.5 rounded-lg bg-surface border border-line-strong text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                   >
                     {ROLE_OPTIONS
                       .filter(r => isSuperAdmin || r.level < currentUserLevel)
@@ -559,14 +559,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setIsCreating(false)}
-                    className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-all"
+                    className="flex-1 py-2.5 rounded-lg bg-sunken hover:bg-line text-ink font-semibold text-sm transition-all"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg shadow-sky-600/30 transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                    className="flex-1 py-2.5 rounded-lg bg-accent hover:bg-accent-strong text-white font-semibold text-sm transition-all disabled:opacity-50 flex justify-center items-center gap-2"
                   >
                     {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
                     Vincular à {currentCompany.nome}
@@ -577,23 +577,23 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
           ) : duplicatingUser ? (
             /* SUB-TELA: GERENCIAR EMPRESAS / DUPLICAR ACESSO */
             <div className="max-w-xl mx-auto space-y-6 animate-in fade-in duration-150">
-              <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-500/30 flex items-start gap-3">
-                <Info className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
-                <div className="text-xs text-sky-200 space-y-1">
-                  <p className="font-bold">Gerenciamento de Empresas / Duplicação de Vínculo</p>
+              <div className="p-4 rounded-xl bg-accent-soft border border-accent/30 flex items-start gap-3">
+                <Info className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                <div className="text-sm text-accent space-y-1">
+                  <p className="font-semibold">Gerenciamento de Empresas / Duplicação de Vínculo</p>
                   <p>
                     Marque ou desmarque as empresas autorizadas para este usuário.
-                    <strong className="text-white block mt-1">Cada empresa possui seu próprio vínculo e permissão independente.</strong>
+                    <strong className="text-ink block mt-1">Cada empresa possui seu próprio vínculo e permissão independente.</strong>
                   </p>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-base font-bold text-white">
-                  Empresas de: <span className="text-sky-400">{duplicatingUser.full_name}</span>
+                <h3 className="text-base font-semibold text-ink">
+                  Empresas de: <span className="text-accent">{duplicatingUser.full_name}</span>
                 </h3>
                 {duplicatingUser.email && (
-                  <p className="text-xs text-slate-400 mt-0.5">{duplicatingUser.email}</p>
+                  <p className="text-sm text-ink-2 mt-0.5">{duplicatingUser.email}</p>
                 )}
               </div>
 
@@ -605,10 +605,10 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                       key={comp.id}
                       type="button"
                       onClick={() => handleToggleCompany(comp.id)}
-                      className={`p-4 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+                      className={`p-4 rounded-xl border text-left flex items-center justify-between transition-all cursor-pointer ${
                         isChecked 
-                          ? 'bg-slate-800/90 border-sky-500/60 shadow-md text-white' 
-                          : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700'
+                          ? 'bg-sunken border-accent/30 text-ink' 
+                          : 'bg-sunken border-line text-ink-2 hover:border-line-strong'
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -619,15 +619,15 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                           containerClassName="w-8 h-8 rounded-xl p-1 shrink-0"
                         />
                         <div>
-                          <p className="text-xs font-bold text-white">{comp.nome}</p>
-                          <p className="text-[10px] text-slate-400">{comp.slug.toUpperCase()}</p>
+                          <p className="text-sm font-semibold text-ink">{comp.nome}</p>
+                          <p className="text-xs text-ink-2">{comp.slug.toUpperCase()}</p>
                         </div>
                       </div>
 
                       {isChecked ? (
-                        <CheckSquare className="w-5 h-5 text-sky-400 shrink-0" />
+                        <CheckSquare className="w-5 h-5 text-accent shrink-0" />
                       ) : (
-                        <Square className="w-5 h-5 text-slate-600 shrink-0" />
+                        <Square className="w-5 h-5 text-ink-3 shrink-0" />
                       )}
                     </button>
                   );
@@ -635,11 +635,11 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Cargo a Atribuir nas Empresas Selecionadas</label>
+                <label className="block text-sm font-semibold text-ink-2 mb-1">Cargo a Atribuir nas Empresas Selecionadas</label>
                 <select
                   value={duplicateRole}
                   onChange={e => setDuplicateRole(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm"
+                  className="w-full px-4 py-2.5 rounded-lg bg-surface border border-line-strong text-ink focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                 >
                   {ROLE_OPTIONS.map(r => (
                     <option key={r.value} value={r.value}>{r.label}</option>
@@ -651,7 +651,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setDuplicatingUser(null)}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-all"
+                  className="flex-1 py-2.5 rounded-lg bg-sunken hover:bg-line text-ink font-semibold text-sm transition-all"
                 >
                   Cancelar
                 </button>
@@ -659,7 +659,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   type="button"
                   onClick={handleConfirmDuplication}
                   disabled={isSavingDuplication}
-                  className="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg shadow-sky-600/30 transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                  className="flex-1 py-2.5 rounded-lg bg-accent hover:bg-accent-strong text-white font-semibold text-sm transition-all disabled:opacity-50 flex justify-center items-center gap-2"
                 >
                   {isSavingDuplication && <Loader2 className="w-4 h-4 animate-spin" />}
                   Salvar Vínculos de Empresa
@@ -671,11 +671,11 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-ink flex items-center gap-2">
                     Usuários da Empresa:
-                    <span className="text-sky-400">{currentCompany.nome}</span>
+                    <span className="text-accent">{currentCompany.nome}</span>
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-sm text-ink-2">
                     Apenas os usuários autorizados a operar nesta empresa estão listados abaixo.
                   </p>
                 </div>
@@ -683,11 +683,11 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                 <div className="flex items-center gap-2 w-full sm:w-auto">
                   {/* Alternador de Escopo para Super Admin */}
                   {isSuperAdmin && (
-                    <div className="flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-xs">
+                    <div className="flex rounded-lg bg-sunken p-1 border border-line text-sm">
                       <button
                         onClick={() => setViewScope('company')}
                         className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                          viewScope === 'company' ? 'bg-sky-600 text-white' : 'text-slate-400 hover:text-white'
+                          viewScope === 'company' ? 'bg-accent text-white' : 'text-ink-2 hover:text-ink'
                         }`}
                       >
                         Apenas {currentCompany.slug.toUpperCase()}
@@ -695,7 +695,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                       <button
                         onClick={() => setViewScope('all')}
                         className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
-                          viewScope === 'all' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-white'
+                          viewScope === 'all' ? 'bg-purple-700 text-white' : 'text-ink-2 hover:text-ink'
                         }`}
                       >
                         Todas as Empresas
@@ -705,7 +705,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
                   <button
                     onClick={() => setIsCreating(true)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-lg shadow-sky-600/20 transition-all cursor-pointer shrink-0"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent-strong text-white font-semibold text-sm transition-all cursor-pointer shrink-0"
                   >
                     <UserPlus className="w-4 h-4" />
                     Novo Usuário
@@ -715,26 +715,26 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
               {isLoading && profiles.length === 0 ? (
                 <div className="flex justify-center py-12">
-                  <Loader2 className="w-8 h-8 text-sky-400 animate-spin" />
+                  <Loader2 className="w-8 h-8 text-accent animate-spin" />
                 </div>
               ) : profiles.length === 0 ? (
-                <div className="text-center py-12 border border-dashed border-slate-800 rounded-2xl bg-slate-950/40">
-                  <Building2 className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-                  <p className="text-sm font-semibold text-slate-300">Nenhum usuário vinculado a esta empresa.</p>
-                  <p className="text-xs text-slate-500 mt-1">Clique em "Novo Usuário" para autorizar alguém nesta empresa.</p>
+                <div className="text-center py-12 border border-dashed border-line rounded-xl bg-sunken">
+                  <Building2 className="w-10 h-10 text-ink-3 mx-auto mb-2" />
+                  <p className="text-sm font-semibold text-ink-2">Nenhum usuário vinculado a esta empresa.</p>
+                  <p className="text-sm text-ink-3 mt-1">Clique em "Novo Usuário" para autorizar alguém nesta empresa.</p>
                 </div>
               ) : (
-                <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/50">
-                  <table className="w-full text-left border-collapse">
+                <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+                  <table className="stack-table w-full text-left border-collapse">
                     <thead>
-                      <tr className="bg-slate-950/50 border-b border-slate-800 text-xs text-slate-400 font-semibold uppercase tracking-wider">
+                      <tr className="bg-sunken border-b border-line text-sm text-ink-2 font-semibold">
                         <th className="p-4">Usuário</th>
                         <th className="p-4">Cargo na Empresa</th>
                         <th className="p-4">Empresas Autorizadas</th>
                         <th className="p-4 text-center min-w-[280px]">Ações</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/50">
+                    <tbody className="divide-y divide-line">
                       {profiles.map(profile => {
                         const userCompIds = membershipsMap[profile.id] || [];
                         const userComps = allCompanies.filter((c: any) => 
@@ -742,21 +742,21 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                         );
 
                         return (
-                          <tr key={profile.id} className="hover:bg-slate-800/30 transition-colors">
-                            <td className="p-4">
-                              <div className="font-bold text-white text-sm">{profile.full_name}</div>
+                          <tr key={profile.id} className="hover:bg-sunken transition-colors">
+                            <td data-label="Usuário" className="p-4">
+                              <div className="font-semibold text-ink text-sm">{profile.full_name}</div>
                               {profile.email && (
-                                <div className="text-xs text-sky-400 font-medium mt-0.5">{profile.email}</div>
+                                <div className="text-sm text-accent font-medium mt-0.5">{profile.email}</div>
                               )}
-                              <div className="text-[10px] text-slate-500 font-mono mt-0.5">{profile.id.substring(0, 8)}...</div>
+                              <div className="text-xs text-ink-3 tabular-nums mt-0.5">{profile.id.substring(0, 8)}...</div>
                             </td>
 
-                            <td className="p-4">
+                            <td data-label="Cargo na empresa" className="p-4">
                               {editingId === profile.id ? (
                                 <select
                                   value={editingRole}
                                   onChange={e => setEditingRole(e.target.value)}
-                                  className="px-3 py-1.5 rounded-lg bg-slate-950 border border-sky-500 text-white text-xs focus:outline-none"
+                                  className="px-3 py-1.5 rounded-lg bg-surface border border-accent text-ink text-sm focus:outline-none"
                                 >
                                   {ROLE_OPTIONS
                                     .filter(r => isSuperAdmin || r.level < currentUserLevel)
@@ -766,62 +766,62 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                                 </select>
                               ) : (
                                 <div>
-                                  <span className="inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border border-slate-700 bg-slate-800 text-slate-300">
+                                  <span className="inline-block px-2.5 py-1 rounded-full text-xs font-semibold border border-line bg-sunken text-ink-2">
                                     {ROLE_OPTIONS.find(r => r.value === profile.role)?.label || profile.role}
                                   </span>
-                                  <div className="text-[10px] text-slate-500 mt-1 pl-1">Level: {profile.level}</div>
+                                  <div className="text-xs text-ink-3 mt-1 pl-1">Level: {profile.level}</div>
                                 </div>
                               )}
                             </td>
 
-                            <td className="p-4">
+                            <td data-label="Empresas autorizadas" className="p-4">
                               <div className="flex flex-wrap gap-1.5 max-w-xs">
                                 {profile.role === 'super_admin' || profile.level >= 100 ? (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-50 text-purple-800 border border-purple-300">
                                     Todas as Empresas (Super Admin)
                                   </span>
                                 ) : userComps.length > 0 ? (
                                   userComps.map((c: any) => (
                                     <span 
                                       key={c.id} 
-                                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${c.badgeBg} ${c.badgeText} ${c.badgeBorder}`}
+                                      className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${c.badgeBg} ${c.badgeText} ${c.badgeBorder}`}
                                     >
                                       {c.nome}
                                     </span>
                                   ))
                                 ) : (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-300">
                                     Sem empresas vinculadas
                                   </span>
                                 )}
                               </div>
                             </td>
 
-                            <td className="p-4">
+                            <td data-label="Ações" className="p-4">
                               <div className="flex items-center justify-center gap-1.5 flex-wrap">
                                 {/* 1. Botão Gerenciar Empresas */}
                                 <button
                                   onClick={() => handleOpenDuplicate(profile)}
-                                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-sky-400 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 transition-all cursor-pointer shadow-sm"
+                                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold text-accent bg-accent-soft hover:bg-accent-soft border border-accent/30 transition-all cursor-pointer"
                                   title="Gerenciar e duplicar empresas autorizadas"
                                 >
                                   <Copy className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="hidden sm:inline">Empresas</span>
+                                  <span>Empresas</span>
                                 </button>
 
                                 {/* 2. Botão Alterar Senha */}
                                 <button
                                   onClick={() => handleOpenPasswordModal(profile)}
                                   disabled={!canManageUser(profile)}
-                                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all shadow-sm ${
+                                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm font-semibold border transition-all ${
                                     canManageUser(profile)
-                                      ? 'text-cyan-400 bg-cyan-500/10 hover:bg-cyan-500/20 border-cyan-500/30 hover:border-cyan-500/50 cursor-pointer'
-                                      : 'text-slate-600 bg-slate-900 border-slate-800 opacity-40 cursor-not-allowed'
+                                      ? 'text-accent bg-accent-soft hover:bg-accent-soft border-accent/30 hover:border-accent/30 cursor-pointer'
+                                      : 'text-ink-3 bg-surface border-line opacity-40 cursor-not-allowed'
                                   }`}
                                   title={canManageUser(profile) ? 'Alterar senha (global da conta)' : 'Permissão insuficiente'}
                                 >
                                   <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                                  <span className="hidden lg:inline">Senha</span>
+                                  <span>Senha</span>
                                 </button>
 
                                 {/* 3. Botão Editar Cargo */}
@@ -829,14 +829,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                                   <>
                                     <button
                                       onClick={() => handleSaveEdit(profile.id)}
-                                      className="p-1.5 rounded-xl text-emerald-400 bg-emerald-400/10 hover:bg-emerald-400/20 border border-emerald-500/30 transition-colors cursor-pointer shadow-sm"
+                                      className="shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 transition-colors cursor-pointer"
                                       title="Salvar alteração de cargo"
                                     >
                                       <Save className="w-4 h-4" />
                                     </button>
                                     <button
                                       onClick={() => setEditingId(null)}
-                                      className="p-1.5 rounded-xl text-slate-400 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-colors cursor-pointer"
+                                      className="shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg text-ink-2 bg-sunken hover:bg-line border border-line transition-colors cursor-pointer"
                                       title="Cancelar"
                                     >
                                       <X className="w-4 h-4" />
@@ -850,10 +850,10 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                                       setEditingRole(profile.role);
                                     }}
                                     disabled={!canManageUser(profile)}
-                                    className={`p-1.5 rounded-xl border transition-colors shadow-sm ${
+                                    className={`shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg border transition-colors ${
                                       canManageUser(profile)
-                                        ? 'text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border-slate-700 cursor-pointer'
-                                        : 'text-slate-600 bg-slate-900 border-slate-800 opacity-40 cursor-not-allowed'
+                                        ? 'text-ink-2 hover:text-ink bg-sunken hover:bg-line border-line cursor-pointer'
+                                        : 'text-ink-3 bg-surface border-line opacity-40 cursor-not-allowed'
                                     }`}
                                     title={canManageUser(profile) ? 'Editar cargo nesta empresa' : 'Permissão insuficiente'}
                                   >
@@ -865,10 +865,10 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                                 <button
                                   onClick={() => handleOpenRemoveAccess(profile)}
                                   disabled={!canRemoveAccess(profile)}
-                                  className={`flex items-center gap-1 px-2 py-1.5 rounded-xl border text-xs font-semibold transition-all shadow-sm ${
+                                  className={`flex items-center gap-1 px-2 py-1.5 rounded-lg border text-sm font-semibold transition-all ${
                                     canRemoveAccess(profile)
-                                      ? 'text-amber-400 hover:text-amber-200 bg-amber-500/10 hover:bg-amber-500/20 border-amber-500/30 cursor-pointer'
-                                      : 'text-slate-600 bg-slate-900 border-slate-800 opacity-30 cursor-not-allowed'
+                                      ? 'text-amber-800 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 border-amber-300 cursor-pointer'
+                                      : 'text-ink-3 bg-surface border-line opacity-30 cursor-not-allowed'
                                   }`}
                                   title={`Remover acesso apenas da empresa ${currentCompany.nome}`}
                                 >
@@ -880,7 +880,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                                 {isSuperAdmin && currentUserId !== profile.id && (
                                   <button
                                     onClick={() => handleOpenGlobalDelete(profile)}
-                                    className="p-1.5 rounded-xl text-rose-400 hover:text-rose-200 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 transition-all cursor-pointer shadow-sm"
+                                    className="shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg text-rose-800 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-300 transition-all cursor-pointer"
                                     title="Remover acesso do Ficha Cadastral (Super Admin)"
                                   >
                                     <ShieldAlert className="w-3.5 h-3.5" />
@@ -901,40 +901,40 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
         {/* MODAL SECUNDÁRIO: ALTERAR SENHA */}
         {passwordModalUser && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-            <div className="bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-md shadow-2xl p-6 overflow-hidden">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/50 p-4 animate-in fade-in duration-150">
+            <div className="bg-surface border border-line rounded-xl w-full max-w-md shadow-2xl p-6 max-h-[calc(100dvh-2rem)] overflow-y-auto">
+              <div className="flex items-center justify-between pb-4 border-b border-line">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
-                    <KeyRound className="w-5 h-5 text-cyan-400" />
+                  <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center">
+                    <KeyRound className="w-5 h-5 text-accent" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-white">Alterar Senha do Usuário</h3>
-                    <p className="text-xs text-slate-400">Credencial Global de Autenticação</p>
+                    <h3 className="text-base font-semibold text-ink">Alterar Senha do Usuário</h3>
+                    <p className="text-sm text-ink-2">Credencial Global de Autenticação</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setPasswordModalUser(null)}
-                  className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+                  className="shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-sunken transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="my-4 p-3.5 rounded-2xl bg-slate-950/70 border border-slate-800">
-                <div className="text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">Usuário</div>
-                <div className="text-sm font-bold text-white">{passwordModalUser.full_name}</div>
+              <div className="my-4 p-3.5 rounded-xl bg-sunken border border-line">
+                <div className="text-xs font-medium text-ink-2 mb-1">Usuário</div>
+                <div className="text-sm font-semibold text-ink">{passwordModalUser.full_name}</div>
                 {passwordModalUser.email && (
-                  <div className="text-xs text-cyan-400 font-medium mt-0.5">{passwordModalUser.email}</div>
+                  <div className="text-sm text-accent font-medium mt-0.5">{passwordModalUser.email}</div>
                 )}
-                <div className="mt-2 text-[10px] text-slate-400">
+                <div className="mt-2 text-xs text-ink-2">
                   * A senha é global da conta e não altera empresas, permissões ou acessos.
                 </div>
               </div>
 
               {passwordModalError && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2.5 text-rose-400 text-xs">
+                <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-300 flex items-center gap-2.5 text-rose-800 text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <p>{passwordModalError}</p>
                 </div>
@@ -942,7 +942,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
               <form onSubmit={handleSavePassword} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Nova Senha</label>
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">Nova Senha</label>
                   <div className="relative">
                     <input
                       type={showNewPassword ? 'text' : 'password'}
@@ -951,12 +951,12 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                       value={modalNewPassword}
                       onChange={e => setModalNewPassword(e.target.value)}
                       placeholder="Mínimo 6 caracteres"
-                      className="w-full px-4 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm"
+                      className="w-full px-4 py-2.5 pr-10 rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-2 hover:text-ink p-1"
                     >
                       {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -964,7 +964,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Confirmar Nova Senha</label>
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">Confirmar Nova Senha</label>
                   <div className="relative">
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
@@ -973,12 +973,12 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                       value={modalConfirmPassword}
                       onChange={e => setModalConfirmPassword(e.target.value)}
                       placeholder="Repita a nova senha"
-                      className="w-full px-4 py-2.5 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 text-sm"
+                      className="w-full px-4 py-2.5 pr-10 rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-ink-2 hover:text-ink p-1"
                     >
                       {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -989,14 +989,14 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setPasswordModalUser(null)}
-                    className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-all"
+                    className="flex-1 py-2.5 rounded-lg bg-sunken hover:bg-line text-ink font-semibold text-sm transition-all"
                   >
                     Cancelar
                   </button>
                   <button
                     type="submit"
                     disabled={isSavingPassword}
-                    className="flex-1 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-sm shadow-lg shadow-cyan-600/30 transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                    className="flex-1 py-2.5 rounded-lg bg-accent hover:bg-accent-strong text-white font-semibold text-sm transition-all disabled:opacity-50 flex justify-center items-center gap-2"
                   >
                     {isSavingPassword && <Loader2 className="w-4 h-4 animate-spin" />}
                     Salvar Nova Senha
@@ -1009,31 +1009,31 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
         {/* MODAL SECUNDÁRIO: REMOVER ACESSO DA EMPRESA (ISOLAMENTO SEGURO) */}
         {removeAccessUser && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-            <div className="bg-slate-900 border border-amber-500/30 rounded-3xl w-full max-w-md shadow-2xl p-6 overflow-hidden">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex items-center justify-center mx-auto mb-4">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/50 p-4 animate-in fade-in duration-150">
+            <div className="bg-surface border border-amber-300 rounded-xl w-full max-w-md shadow-2xl p-6 overflow-hidden">
+              <div className="w-12 h-12 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 flex items-center justify-center mx-auto mb-4">
                 <UserMinus className="w-6 h-6" />
               </div>
 
-              <h3 className="text-xl font-bold text-white text-center mb-1">
+              <h3 className="text-xl font-semibold text-ink text-center mb-1">
                 Remover Acesso da Empresa?
               </h3>
-              <p className="text-xs text-slate-400 text-center mb-4">
-                Empresa Atual: <span className="text-amber-400 font-bold">{currentCompany.nome}</span>
+              <p className="text-sm text-ink-2 text-center mb-4">
+                Empresa Atual: <span className="text-amber-800 font-semibold">{currentCompany.nome}</span>
               </p>
 
-              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 mb-4">
-                <p className="text-xs text-slate-300">
-                  Você está prestes a revogar o acesso de <span className="font-bold text-white">{removeAccessUser.full_name}</span>.
+              <div className="p-4 rounded-xl bg-sunken border border-line space-y-2 mb-4">
+                <p className="text-sm text-ink-2">
+                  Você está prestes a revogar o acesso de <span className="font-semibold text-ink">{removeAccessUser.full_name}</span>.
                 </p>
                 {removeAccessUser.email && (
-                  <p className="text-xs text-sky-400 font-medium">
+                  <p className="text-sm text-accent font-medium">
                     E-mail: <span className="underline">{removeAccessUser.email}</span>
                   </p>
                 )}
                 
-                <div className="pt-2 border-t border-slate-800/80 text-[11px] text-emerald-300/90 flex items-start gap-1.5">
-                  <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-400" />
+                <div className="pt-2 border-t border-line text-xs text-emerald-800 flex items-start gap-1.5">
+                  <Shield className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-800" />
                   <span>
                     <strong>Proteção Ativa:</strong> Esta ação remove <u>somente o acesso à empresa {currentCompany.nome}</u>. 
                     A conta de autenticação e os acessos a outras empresas permanecerão intactos.
@@ -1042,7 +1042,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
               </div>
 
               {removeAccessError && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2.5 text-rose-400 text-xs">
+                <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-300 flex items-center gap-2.5 text-rose-800 text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <p>{removeAccessError}</p>
                 </div>
@@ -1053,7 +1053,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   type="button"
                   onClick={() => setRemoveAccessUser(null)}
                   disabled={isRemovingAccess}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-all"
+                  className="flex-1 py-2.5 rounded-lg bg-sunken hover:bg-line text-ink font-semibold text-sm transition-all"
                 >
                   Cancelar
                 </button>
@@ -1061,7 +1061,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   type="button"
                   onClick={handleConfirmRemoveAccess}
                   disabled={isRemovingAccess}
-                  className="flex-1 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-lg shadow-amber-600/30 transition-all disabled:opacity-50 flex justify-center items-center gap-2"
+                  className="flex-1 py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold text-sm transition-all disabled:opacity-50 flex justify-center items-center gap-2"
                 >
                   {isRemovingAccess && <Loader2 className="w-4 h-4 animate-spin" />}
                   Remover Acesso
@@ -1073,28 +1073,28 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
 
         {/* MODAL SECUNDÁRIO: REMOVER ACESSO DO PAINEL (EXCLUSIVO SUPER ADMIN) */}
         {globalDeleteUser && (
-          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/90 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-            <div className="bg-slate-900 border border-rose-600/50 rounded-3xl w-full max-w-md shadow-2xl p-6 overflow-hidden">
-              <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-4">
+          <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/50 p-4 animate-in fade-in duration-150">
+            <div className="bg-surface border border-rose-300 rounded-xl w-full max-w-md shadow-2xl p-6 overflow-hidden">
+              <div className="w-12 h-12 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 flex items-center justify-center mx-auto mb-4">
                 <ShieldAlert className="w-6 h-6" />
               </div>
 
-              <h3 className="text-xl font-bold text-white text-center mb-1">
+              <h3 className="text-xl font-semibold text-ink text-center mb-1">
                 Remover Acesso do Ficha Cadastral?
               </h3>
-              <p className="text-xs text-rose-400 text-center font-bold mb-4">
+              <p className="text-sm text-rose-800 text-center font-semibold mb-4">
                 ISOLAMENTO LÓGICO DE PAINEL
               </p>
 
-              <div className="p-4 rounded-2xl bg-slate-950/90 border border-rose-500/30 space-y-2 mb-4">
-                <p className="text-xs text-slate-300">
-                  Usuário: <span className="font-bold text-white">{globalDeleteUser.full_name}</span>
+              <div className="p-4 rounded-xl bg-sunken border border-rose-300 space-y-2 mb-4">
+                <p className="text-sm text-ink-2">
+                  Usuário: <span className="font-semibold text-ink">{globalDeleteUser.full_name}</span>
                 </p>
                 {globalDeleteUser.email && (
-                  <p className="text-xs text-sky-400 font-mono">{globalDeleteUser.email}</p>
+                  <p className="text-sm text-accent tabular-nums">{globalDeleteUser.email}</p>
                 )}
-                <div className="pt-2 border-t border-slate-800 text-[11px] text-slate-300 flex items-start gap-1.5">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500 mt-0.5" />
+                <div className="pt-2 border-t border-line text-xs text-ink-2 flex items-start gap-1.5">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-amber-800 mt-0.5" />
                   <span>
                     Este usuário perderá o acesso ao painel <strong>Ficha Cadastral</strong> em todas as empresas. A conta global no <strong>Supabase Auth</strong> será <strong>PRESERVADA</strong> para manter o funcionamento de outros sistemas vinculados (como Central Frango Forte).
                   </span>
@@ -1102,20 +1102,20 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
               </div>
 
               <div className="mb-4">
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Digite <span className="text-rose-400 font-bold">REMOVER</span> para confirmar:
+                <label className="block text-sm font-semibold text-ink-2 mb-1">
+                  Digite <span className="text-rose-800 font-semibold">REMOVER</span> para confirmar:
                 </label>
                 <input
                   type="text"
                   value={globalDeleteConfirmText}
                   onChange={e => setGlobalDeleteConfirmText(e.target.value)}
                   placeholder="REMOVER"
-                  className="w-full px-4 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-center text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"
+                  className="w-full px-4 py-2 rounded-lg bg-surface border border-line-strong text-ink tabular-nums text-center text-sm focus:outline-none focus:ring-2 focus:ring-rose-600/40"
                 />
               </div>
 
               {globalDeleteError && (
-                <div className="mb-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center gap-2.5 text-rose-400 text-xs">
+                <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-300 flex items-center gap-2.5 text-rose-800 text-sm">
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <p>{globalDeleteError}</p>
                 </div>
@@ -1126,7 +1126,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   type="button"
                   onClick={() => setGlobalDeleteUser(null)}
                   disabled={isDeletingGlobal}
-                  className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition-all"
+                  className="flex-1 py-2.5 rounded-lg bg-sunken hover:bg-line text-ink font-semibold text-sm transition-all"
                 >
                   Cancelar
                 </button>
@@ -1134,7 +1134,7 @@ export const UserManagementModal: React.FC<UserManagementModalProps> = ({
                   type="button"
                   onClick={handleConfirmGlobalDelete}
                   disabled={isDeletingGlobal || globalDeleteConfirmText !== 'REMOVER'}
-                  className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition-all disabled:opacity-40 flex justify-center items-center gap-2"
+                  className="flex-1 py-2.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold text-sm transition-all disabled:opacity-40 flex justify-center items-center gap-2"
                 >
                   {isDeletingGlobal && <Loader2 className="w-4 h-4 animate-spin" />}
                   Remover do Painel

@@ -1,37 +1,73 @@
 @import "tailwindcss";
 
+/* ========================================================================== */
+/* BASE VISUAL                                                                */
+/* --company-accent é definida em cada tela com a cor primária da empresa.     */
+/* ========================================================================== */
+@theme {
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-sunken: #f0f3f6;
+  --color-line: #dce2e8;
+  --color-line-strong: #b9c3cd;
+  --color-ink: #16202a;
+  --color-ink-2: #43505d;
+  --color-ink-3: #5f6c79;
+}
+
+@theme inline {
+  --color-accent: var(--company-accent);
+  --color-accent-strong: color-mix(in srgb, var(--company-accent) 82%, black);
+  --color-accent-soft: color-mix(in srgb, var(--company-accent) 8%, white);
+}
+
 @layer base {
   :root {
-    --bello-blue-primary: #0072CE;
-    --bello-navy: #002B49;
-    --bello-amber: #F5A800;
-    --bello-green: #10B981;
-    --bello-dark: #0A1128;
+    --company-accent: #1e40af;
+    color-scheme: light;
   }
 
   body {
-    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-sans);
+    background: var(--color-canvas);
+    color: var(--color-ink);
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Outfit', 'Inter', sans-serif;
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
   }
-}
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(51, 65, 85, 0.8);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(71, 85, 105, 1);
+  /* Alvo de toque mínimo no celular e no tablet */
+  @media (max-width: 1023px) {
+    button,
+    a[download] {
+      min-height: 2.75rem;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--company-accent);
+    outline-offset: 2px;
+  }
+
+  /* Evita o zoom automático do iPhone ao tocar em um campo */
+  @media (max-width: 767px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }
 
 /* ========================================================================== */
@@ -115,6 +151,45 @@
   .page-break-always {
     page-break-after: always !important;
     break-after: page !important;
+  }
+}
+
+/* No celular, cada linha da tabela vira um bloco com rótulo e valor */
+@media screen and (max-width: 767px) {
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tr {
+    padding: 0.75rem 1rem;
+  }
+  .stack-table td {
+    display: flow-root;
+    padding: 0.375rem 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .stack-table td::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: 1rem;
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-ink-3);
+    text-align: left;
+  }
+  .stack-table td > * {
+    overflow-wrap: anywhere;
+  }
+  .stack-table td > .flex {
+    justify-content: flex-end;
+    margin-left: auto;
   }
 }
 

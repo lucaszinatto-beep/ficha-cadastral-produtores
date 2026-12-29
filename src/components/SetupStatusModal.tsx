@@ -101,27 +101,27 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in no-print">
-      <div className="bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-5xl max-h-[92vh] shadow-2xl flex flex-col overflow-hidden animate-scale-up">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-ink/50 animate-fade-in no-print">
+      <div className="bg-surface border border-line rounded-xl w-full max-w-5xl max-h-[92vh] shadow-2xl flex flex-col overflow-hidden animate-scale-up">
         
         {/* ========================================================================= */}
         {/* HEADER DO MODAL COM RESUMO GERAL                                          */}
         {/* ========================================================================= */}
-        <div className="px-5 sm:px-6 py-4 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div className="px-5 sm:px-6 py-4 bg-surface border-b border-line flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-sky-500/10 text-sky-400 border border-sky-500/20 shadow-inner">
+            <div className="hidden sm:block p-2.5 rounded-xl bg-accent-soft text-accent border border-accent/30">
               <Layers className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-black text-white tracking-tight">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h3 className="text-sm sm:text-base font-semibold text-ink">
                   Status de Cadastro de Setups dos Produtores
                 </h3>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase border bg-sky-500/10 text-sky-300 border-sky-500/20">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full uppercase border bg-accent-soft text-accent border-accent/30">
                   {currentCompany.nome}{currentUnit ? ` • ${currentUnit.nome}` : ''}
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+              <p className="text-xs sm:text-sm text-ink-2 mt-0.5">
                 Acompanhamento dinâmico de produtores com setup concluído vs. pendente
               </p>
             </div>
@@ -129,7 +129,7 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
 
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
+            className="text-ink-2 hover:text-ink shrink-0 w-11 h-11 flex items-center justify-center rounded-lg hover:bg-sunken transition-colors cursor-pointer"
             title="Fechar Janela"
           >
             <X className="w-5 h-5" />
@@ -139,20 +139,20 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
         {/* ========================================================================= */}
         {/* CARDS INDICADORES RESUMO (Exatamente conforme regra de cálculo)           */}
         {/* ========================================================================= */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 bg-slate-950/50">
+        <div className="p-4 sm:p-5 border-b border-line bg-sunken">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             
             {/* CARD 1: TOTAL DE PRODUTORES */}
-            <div className="p-3.5 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-between shadow-sm">
+            <div className="p-3.5 rounded-xl bg-surface border border-line flex items-center justify-between">
               <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">
+                <span className="text-xs font-semibold text-ink-2 block">
                   Total de Produtores
                 </span>
-                <span className="text-xl font-black text-white font-mono mt-0.5 block">
+                <span className="text-xl font-semibold text-ink tabular-nums mt-0.5 block">
                   {stats.totalProdutores}
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-800 text-slate-300">
+              <div className="p-2.5 rounded-lg bg-sunken text-ink-2">
                 <User className="w-4 h-4" />
               </div>
             </div>
@@ -160,26 +160,26 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
             {/* CARD 2: PRODUTORES COM SETUP */}
             <div 
               onClick={() => setActiveTab('concluidos')}
-              className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+              className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                 activeTab === 'concluidos'
-                  ? 'bg-emerald-950/40 border-emerald-500/50 shadow-md ring-1 ring-emerald-500/30'
-                  : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                  ? 'bg-emerald-50 border-emerald-300 ring-1 ring-emerald-600/40'
+                  : 'bg-surface border-line hover:border-line-strong'
               }`}
             >
               <div>
-                <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider block">
+                <span className="text-xs font-semibold text-emerald-800 block">
                   Produtores com Setup
                 </span>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="text-xl font-black text-white font-mono">
-                    {stats.produtoresComSetup} <span className="text-xs text-slate-400 font-normal">/ {stats.totalProdutores}</span>
+                  <span className="text-xl font-semibold text-ink tabular-nums">
+                    {stats.produtoresComSetup} <span className="text-sm text-ink-2 font-normal">/ {stats.totalProdutores}</span>
                   </span>
-                  <span className="text-xs font-bold text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                  <span className="text-sm font-semibold text-emerald-800 tabular-nums bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-300">
                     {stats.percentualComSetup.toFixed(2)}%
                   </span>
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
@@ -187,26 +187,26 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
             {/* CARD 3: PRODUTORES PENDENTES */}
             <div 
               onClick={() => setActiveTab('pendentes')}
-              className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
+              className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                 activeTab === 'pendentes'
-                  ? 'bg-amber-950/40 border-amber-500/50 shadow-md ring-1 ring-amber-500/30'
-                  : 'bg-slate-900 border-slate-800 hover:border-slate-700'
+                  ? 'bg-amber-50 border-amber-300 ring-1 ring-amber-600/40'
+                  : 'bg-surface border-line hover:border-line-strong'
               }`}
             >
               <div>
-                <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider block">
+                <span className="text-xs font-semibold text-amber-800 block">
                   Faltam Cadastrar (Pendentes)
                 </span>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="text-xl font-black text-white font-mono">
+                  <span className="text-xl font-semibold text-ink tabular-nums">
                     {stats.produtoresPendentes}
                   </span>
-                  <span className="text-xs font-bold text-amber-400 font-mono bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                  <span className="text-sm font-semibold text-amber-800 tabular-nums bg-amber-50 px-1.5 py-0.5 rounded border border-amber-300">
                     {stats.percentualPendente.toFixed(2)}%
                   </span>
                 </div>
               </div>
-              <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+              <div className="p-2.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-300">
                 <AlertTriangle className="w-4 h-4" />
               </div>
             </div>
@@ -217,23 +217,23 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
         {/* ========================================================================= */}
         {/* BARRA DE CONTROLE: ABAS & BUSCA                                           */}
         {/* ========================================================================= */}
-        <div className="p-4 bg-slate-900 border-b border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="p-4 bg-surface border-b border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           
           {/* Navegação entre as duas abas solicitadas */}
-          <div className="flex items-center gap-1.5 bg-slate-950 p-1 rounded-2xl border border-slate-800">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5 bg-sunken p-1 rounded-xl border border-line">
             <button
               type="button"
               onClick={() => setActiveTab('concluidos')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 px-2 sm:px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                 activeTab === 'concluidos'
-                  ? 'bg-emerald-600 text-white shadow-md shadow-emerald-950/50'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  ? 'bg-emerald-700 text-white'
+                  : 'text-ink-2 hover:text-ink hover:bg-sunken'
               }`}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>SETUPS CADASTRADOS</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'concluidos' ? 'bg-emerald-700 text-white' : 'bg-slate-800 text-slate-400'
+              <span><span className="hidden sm:inline">Setups </span>Cadastrados</span>
+              <span className={`text-xs px-1.5 py-0.2 rounded-full tabular-nums ${
+                activeTab === 'concluidos' ? 'bg-emerald-700 text-white' : 'bg-sunken text-ink-2'
               }`}>
                 {stats.concluidosList.length}
               </span>
@@ -242,16 +242,16 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab('pendentes')}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              className={`flex items-center justify-center gap-2 px-2 sm:px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors ${
                 activeTab === 'pendentes'
-                  ? 'bg-amber-600 text-white shadow-md shadow-amber-950/50'
-                  : 'text-slate-400 hover:text-white hover:bg-slate-900'
+                  ? 'bg-amber-700 text-white'
+                  : 'text-ink-2 hover:text-ink hover:bg-sunken'
               }`}
             >
               <AlertTriangle className="w-3.5 h-3.5" />
-              <span>SETUPS PENDENTES</span>
-              <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                activeTab === 'pendentes' ? 'bg-amber-700 text-white' : 'bg-slate-800 text-slate-400'
+              <span><span className="hidden sm:inline">Setups </span>Pendentes</span>
+              <span className={`text-xs px-1.5 py-0.2 rounded-full tabular-nums ${
+                activeTab === 'pendentes' ? 'bg-amber-700 text-white' : 'bg-sunken text-ink-2'
               }`}>
                 {stats.pendentesList.length}
               </span>
@@ -260,18 +260,18 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
 
           {/* Campo de Busca Rápida */}
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filtrar por produtor, aviário..."
-              className="w-full pl-8 pr-7 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-sky-500"
+              className="w-full pl-8 pr-7 py-2 rounded-lg bg-surface border border-line-strong text-sm text-ink placeholder-ink-3 focus:outline-none focus:ring-1 focus:ring-accent/40"
             />
             {searchTerm && (
               <button
                 onClick={() => setSearchTerm('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs"
+                className="absolute right-0 top-1/2 -translate-y-1/2 px-3 text-ink-2 hover:text-ink text-sm"
               >
                 ✕
               </button>
@@ -286,11 +286,11 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 custom-scrollbar">
           
           {filteredList.length === 0 ? (
-            <div className="py-16 text-center text-slate-400 space-y-2">
-              <Home className="w-10 h-10 text-slate-600 mx-auto" />
+            <div className="py-16 text-center text-ink-2 space-y-2">
+              <Home className="w-10 h-10 text-ink-3 mx-auto" />
               <p className="text-sm font-semibold">Nenhum produtor encontrado nesta categoria.</p>
               {searchTerm && (
-                <p className="text-xs text-slate-500">Tente ajustar o termo de pesquisa digitado.</p>
+                <p className="text-sm text-ink-3">Tente ajustar o termo de pesquisa digitado.</p>
               )}
             </div>
           ) : activeTab === 'concluidos' ? (
@@ -305,28 +305,28 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                 return (
                   <div
                     key={item.produtor.id}
-                    className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-slate-700/80 transition-all flex flex-col md:flex-row md:items-center justify-between gap-3"
+                    className="p-4 rounded-xl bg-sunken border border-line hover:border-line-strong transition-all flex flex-col md:flex-row md:items-center justify-between gap-3"
                   >
                     <div className="space-y-1.5 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-black text-sm text-white uppercase">
+                        <span className="font-semibold text-sm text-ink uppercase">
                           {item.produtor.nome}
                         </span>
                         {item.produtor.municipio && (
-                          <span className="text-[11px] text-slate-400">
+                          <span className="text-xs text-ink-2">
                             • {item.produtor.municipio}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
                         <div className="flex items-center gap-1.5">
-                          <Wrench className="w-3.5 h-3.5 text-amber-400" />
-                          <span>Técnico: <strong className="text-slate-200">{item.tecnicoNome}</strong></span>
+                          <Wrench className="w-3.5 h-3.5 text-amber-800" />
+                          <span>Técnico: <strong className="text-ink">{item.tecnicoNome}</strong></span>
                         </div>
                         <div className="flex items-center gap-1.5">
-                          <Home className="w-3.5 h-3.5 text-sky-400" />
-                          <span>Aviários: <strong className="text-slate-200">{item.totalAviarios}</strong></span>
+                          <Home className="w-3.5 h-3.5 text-accent" />
+                          <span>Aviários: <strong className="text-ink">{item.totalAviarios}</strong></span>
                         </div>
                       </div>
 
@@ -335,12 +335,12 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                         {item.aviariosStatus.map(avStatus => (
                           <span
                             key={avStatus.aviario.id}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-900 border border-slate-700 text-slate-200"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface border border-line text-ink"
                           >
                             <span>Aviário {avStatus.aviario.numero_instalacao}</span>
-                            <span className="text-emerald-400 font-mono">✓</span>
+                            <span className="text-emerald-800 tabular-nums">✓</span>
                             {avStatus.fotosCount > 0 && (
-                              <span className="text-[9px] text-sky-400 flex items-center gap-0.5 ml-0.5">
+                              <span className="text-xs text-accent flex items-center gap-0.5 ml-0.5">
                                 <Camera className="w-2.5 h-2.5" /> {avStatus.fotosCount}
                               </span>
                             )}
@@ -350,7 +350,7 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3 self-end md:self-center shrink-0">
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Concluído</span>
                       </span>
@@ -358,7 +358,7 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                       <button
                         type="button"
                         onClick={() => handleOpenFicha(item.produtor.id, firstAviarioId)}
-                        className="px-3.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 hover:text-white border border-sky-500/30 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                        className="px-3.5 py-1.5 rounded-lg bg-accent-soft hover:bg-accent-soft text-accent hover:text-ink border border-accent/30 text-sm font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
                       >
                         <span>Abrir Ficha</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -381,35 +381,35 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                 return (
                   <div
                     key={item.produtor.id}
-                    className="rounded-2xl bg-slate-950/70 border border-amber-900/30 hover:border-amber-700/50 transition-all overflow-hidden"
+                    className="rounded-xl bg-sunken border border-amber-300 hover:border-amber-300 transition-all overflow-hidden"
                   >
                     {/* Linha Principal Clicável (Abre/Fecha Detalhamento dos Pendentes) */}
                     <div
                       onClick={() => toggleExpandProdutor(item.produtor.id)}
-                      className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer hover:bg-slate-900/40 transition-colors"
+                      className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer hover:bg-sunken transition-colors"
                     >
                       <div className="space-y-1.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-black text-sm text-white uppercase">
+                          <span className="font-semibold text-sm text-ink uppercase">
                             {item.produtor.nome}
                           </span>
                           {item.produtor.municipio && (
-                            <span className="text-[11px] text-slate-400">
+                            <span className="text-xs text-ink-2">
                               • {item.produtor.municipio}
                             </span>
                           )}
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-2">
                           <div className="flex items-center gap-1.5">
-                            <Wrench className="w-3.5 h-3.5 text-amber-400" />
-                            <span>Técnico: <strong className="text-slate-200">{item.tecnicoNome}</strong></span>
+                            <Wrench className="w-3.5 h-3.5 text-amber-800" />
+                            <span>Técnico: <strong className="text-ink">{item.tecnicoNome}</strong></span>
                           </div>
                           <div className="flex items-center gap-1.5">
-                            <Home className="w-3.5 h-3.5 text-sky-400" />
-                            <span>Total de Aviários: <strong className="text-white font-mono">{item.totalAviarios}</strong></span>
+                            <Home className="w-3.5 h-3.5 text-accent" />
+                            <span>Total de Aviários: <strong className="text-ink tabular-nums">{item.totalAviarios}</strong></span>
                             {item.aviariosPendentes > 0 && (
-                              <span className="text-amber-400 font-bold ml-1">
+                              <span className="text-amber-800 font-semibold ml-1">
                                 ({item.aviariosPendentes} pendente{item.aviariosPendentes > 1 ? 's' : ''})
                               </span>
                             )}
@@ -418,17 +418,17 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                       </div>
 
                       <div className="flex items-center gap-3 self-end md:self-center shrink-0">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold bg-amber-50 text-amber-800 border border-amber-300">
                           <AlertTriangle className="w-3.5 h-3.5" />
                           <span>Pendente de Setup</span>
                         </span>
 
-                        <div className="flex items-center gap-1 text-xs text-slate-400 hover:text-white font-semibold">
+                        <div className="flex items-center gap-1 text-sm text-ink-2 hover:text-ink font-semibold">
                           <span>{isExpanded ? 'Recolher' : 'Ver Detalhes'}</span>
                           {isExpanded ? (
-                            <ChevronUp className="w-4 h-4 text-amber-400" />
+                            <ChevronUp className="w-4 h-4 text-amber-800" />
                           ) : (
-                            <ChevronDown className="w-4 h-4 text-slate-400" />
+                            <ChevronDown className="w-4 h-4 text-ink-2" />
                           )}
                         </div>
                       </div>
@@ -438,18 +438,18 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                     {/* DETALHAMENTO DO PRODUTOR PENDENTE (Conforme Item 4 do Escopo) */}
                     {/* ============================================================= */}
                     {isExpanded && (
-                      <div className="p-4 bg-slate-900/90 border-t border-slate-800/80 space-y-3 animate-in fade-in duration-150">
-                        <div className="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center justify-between border-b border-slate-800 pb-2">
-                          <span className="flex items-center gap-1.5 text-amber-400">
+                      <div className="p-4 bg-surface border-t border-line space-y-3 animate-in fade-in duration-150">
+                        <div className="text-sm font-semibold text-ink-2 flex items-center justify-between border-b border-line pb-2">
+                          <span className="flex items-center gap-1.5 text-amber-800">
                             <Sliders className="w-3.5 h-3.5" /> Detalhamento dos Aviários do Produtor
                           </span>
-                          <span className="text-[11px] text-slate-400 font-normal">
+                          <span className="text-xs text-ink-2 font-normal">
                             Clique em "Cadastrar Setup" para abrir e preencher a ficha
                           </span>
                         </div>
 
                         {item.aviariosStatus.length === 0 ? (
-                          <div className="text-xs text-slate-500 italic py-2">
+                          <div className="text-sm text-ink-3 italic py-2">
                             Nenhum aviário cadastrado para este produtor.
                           </div>
                         ) : (
@@ -460,27 +460,27 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                               return (
                                 <div
                                   key={avStatus.aviario.id}
-                                  className={`p-3 rounded-xl border flex items-center justify-between gap-2.5 transition-all ${
+                                  className={`p-3 rounded-lg border flex items-center justify-between gap-2.5 transition-all ${
                                     isAvConcluido
-                                      ? 'bg-slate-950/60 border-slate-800 text-slate-300'
-                                      : 'bg-amber-950/20 border-amber-500/30 text-amber-200'
+                                      ? 'bg-sunken border-line text-ink-2'
+                                      : 'bg-amber-50 border-amber-300 text-amber-800'
                                   }`}
                                 >
                                   <div className="space-y-0.5 truncate flex-1">
-                                    <div className="flex items-center gap-1.5 font-bold text-xs text-white">
-                                      <Home className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                                    <div className="flex items-center gap-1.5 font-semibold text-sm text-ink">
+                                      <Home className="w-3.5 h-3.5 text-accent shrink-0" />
                                       <span className="truncate">Aviário {avStatus.aviario.numero_instalacao}</span>
                                     </div>
                                     
-                                    <div className="text-[11px]">
+                                    <div className="text-xs">
                                       {isAvConcluido ? (
-                                        <span className="text-emerald-400 font-semibold flex items-center gap-1">
+                                        <span className="text-emerald-800 font-semibold flex items-center gap-1">
                                           <CheckCircle2 className="w-3 h-3" /> Setup Concluído
                                           {avStatus.fotosCount > 0 && ` (${avStatus.fotosCount} fotos)`}
                                         </span>
                                       ) : (
-                                        <span className="text-amber-300 font-semibold flex items-center gap-1">
-                                          <AlertTriangle className="w-3 h-3 text-amber-400 shrink-0" />
+                                        <span className="text-amber-800 font-semibold flex items-center gap-1">
+                                          <AlertTriangle className="w-3 h-3 text-amber-800 shrink-0" />
                                           <span className="truncate">{avStatus.motivoPendente || 'Pendente de Setup'}</span>
                                         </span>
                                       )}
@@ -490,10 +490,10 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleOpenFicha(item.produtor.id, avStatus.aviario.id)}
-                                    className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 active:scale-95 ${
+                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
                                       isAvConcluido
-                                        ? 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                                        : 'bg-gradient-to-r from-amber-600 to-yellow-600 hover:from-amber-500 hover:to-yellow-500 text-white shadow-sm'
+                                        ? 'bg-sunken hover:bg-line text-ink-2'
+                                        : 'bg-amber-700 hover:bg-amber-800 text-white'
                                     }`}
                                   >
                                     <span>{isAvConcluido ? 'Ver Setup' : 'Cadastrar Setup'}</span>
@@ -519,14 +519,14 @@ export const SetupStatusModal: React.FC<SetupStatusModalProps> = ({
         {/* ========================================================================= */}
         {/* FOOTER DO MODAL                                                           */}
         {/* ========================================================================= */}
-        <div className="px-6 py-3.5 bg-slate-900 border-t border-slate-800 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-6 py-3.5 bg-surface border-t border-line flex items-center justify-between text-sm text-ink-3">
           <span>
             {stats.totalProdutores} produtores cadastrados em {currentCompany.nome}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-all cursor-pointer"
+            className="px-4 py-1.5 rounded-lg bg-sunken hover:bg-line text-ink text-sm font-semibold transition-all cursor-pointer"
           >
             Fechar
           </button>

@@ -206,51 +206,51 @@ export const ImportModal: React.FC<ImportModalProps> = ({
   }).slice(0, 100);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto animate-fade-in">
-      <div className="relative w-full max-w-4xl bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 overflow-y-auto animate-fade-in">
+      <div className="relative w-full max-w-4xl bg-surface border border-line rounded-xl shadow-2xl overflow-hidden my-8">
         
         {/* Header Modal */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-slate-800 bg-slate-900/80">
+        <div className="flex items-start sm:items-center justify-between gap-2 p-4 sm:px-6 sm:py-5 border-b border-line bg-surface">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400">
+            <div className="hidden sm:block p-2.5 rounded-lg bg-accent-soft border border-accent/30 text-accent">
               <UploadCloud className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+              <h2 className="text-lg sm:text-xl font-semibold text-ink flex flex-wrap items-center gap-x-2 gap-y-1">
                 Importar Base de Dados
-                <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-normal">
+                <span className="text-sm px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 font-normal">
                   Upsert Inteligente
                 </span>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${currentCompany.badgeBg} ${currentCompany.badgeText} ${currentCompany.badgeBorder}`}>
+                <span className={`text-sm px-2.5 py-0.5 rounded-full font-semibold border ${currentCompany.badgeBg} ${currentCompany.badgeText} ${currentCompany.badgeBorder}`}>
                   {currentCompany.nome}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
-                Importe uma planilha Excel para cadastrar ou atualizar dados exclusivamente para <strong className="text-slate-200">{currentCompany.nome}</strong>.
+              <p className="text-sm text-ink-2">
+                Importe uma planilha Excel para cadastrar ou atualizar dados exclusivamente para <strong className="text-ink">{currentCompany.nome}</strong>.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
             disabled={step === 'importing'}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors disabled:opacity-50"
+            className="shrink-0 w-11 h-11 flex items-center justify-center rounded-lg text-ink-2 hover:text-ink hover:bg-sunken transition-colors disabled:opacity-50"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           
           {/* Error Banner */}
           {errorMessage && (
-            <div className="mb-6 p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+            <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-rose-800 shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="font-semibold text-rose-200">Atenção na Importação</p>
+                <p className="font-semibold text-rose-800">Atenção na Importação</p>
                 <p>{errorMessage}</p>
               </div>
-              <button onClick={() => setErrorMessage(null)} className="text-rose-400 hover:text-rose-200">
+              <button onClick={() => setErrorMessage(null)} className="text-rose-800 hover:text-rose-800">
                 ✕
               </button>
             </div>
@@ -265,10 +265,10 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
                 onDrop={handleDrop}
-                className={`relative flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-3xl transition-all ${
+                className={`relative flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-xl transition-all ${
                   isDragging
-                    ? 'border-sky-400 bg-sky-500/10 scale-[0.99]'
-                    : 'border-slate-700 hover:border-slate-600 bg-slate-800/30 hover:bg-slate-800/50'
+                    ? 'border-accent bg-accent-soft scale-[0.99]'
+                    : 'border-line hover:border-line-strong bg-sunken hover:bg-sunken'
                 }`}
               >
                 <input
@@ -279,14 +279,14 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                   className="hidden"
                 />
 
-                <div className="w-20 h-20 rounded-3xl bg-gradient-to-tr from-blue-600 to-sky-400 flex items-center justify-center text-white shadow-xl shadow-sky-500/20 mb-5">
+                <div className="w-20 h-20 rounded-xl bg-accent flex items-center justify-center text-white mb-5">
                   <UploadCloud className="w-10 h-10 animate-pulse" />
                 </div>
 
-                <h3 className="text-lg font-bold text-white mb-1">
+                <h3 className="text-lg font-semibold text-ink mb-1">
                   Arraste a planilha Excel aqui
                 </h3>
-                <p className="text-xs text-slate-400 mb-6 text-center max-w-sm">
+                <p className="text-sm text-ink-2 mb-6 text-center max-w-sm">
                   ou selecione o arquivo local do seu computador para iniciar a leitura automática.
                 </p>
 
@@ -294,7 +294,7 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={isParsing}
-                  className="px-6 py-3 rounded-2xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 shadow-lg shadow-sky-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl text-sm font-semibold text-white bg-accent hover:bg-accent-strong transition-all flex items-center gap-2"
                 >
                   {isParsing ? (
                     <>
@@ -304,24 +304,24 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                   ) : (
                     <>
                       <FileSpreadsheet className="w-4 h-4" />
-                      <span>[ SELECIONAR ARQUIVO ]</span>
+                      <span>Selecionar arquivo</span>
                     </>
                   )}
                 </button>
 
-                <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-800/80 w-full text-[11px] text-slate-500">
+                <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-line w-full text-xs text-ink-3">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <ShieldCheck className="w-4 h-4 text-emerald-800" />
                     <span>Arquivos: <strong>.xlsx</strong> e <strong>.xls</strong> • Aba principal: <strong>IMPORTAR</strong></span>
                   </div>
                   <a
                     id="btn-modal-baixar-planilha-padrao"
                     href="/MODELO_IMPORTACAO_FICHAS_SETUP.xlsx"
                     download="MODELO_IMPORTACAO_FICHAS_SETUP.xlsx"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-400 hover:text-sky-300 transition-all shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-sunken hover:bg-line border border-line text-sm font-semibold text-accent hover:text-accent-strong transition-all"
                   >
-                    <Download className="w-4 h-4 text-sky-400" />
-                    <span>BAIXAR PLANILHA PADRÃO</span>
+                    <Download className="w-4 h-4 text-accent" />
+                    <span>Baixar planilha padrão</span>
                   </a>
                 </div>
               </div>
@@ -335,33 +335,33 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             <div className="space-y-6">
               
               {/* File & Sheet Metadata Bar */}
-              <div className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/60 flex flex-wrap items-center justify-between gap-4">
+              <div className="p-4 rounded-xl bg-sunken border border-line flex flex-wrap items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-300">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs text-slate-400">ARQUIVO:</span>
-                      <span className="text-xs font-bold text-white">{file?.name}</span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-sm text-ink-2">ARQUIVO:</span>
+                      <span className="text-sm font-semibold text-ink">{file?.name}</span>
+                      <span className="text-xs text-ink-3">
                         ({file ? (file.size / 1024 / 1024).toFixed(2) : 0} MB)
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 mt-1 text-[11px] text-slate-400">
+                    <div className="flex items-center gap-4 mt-1 text-xs text-ink-2">
                       <span>DATA: <strong>{new Date().toLocaleDateString('pt-BR')}</strong></span>
-                      <span>TOTAL DE LINHAS: <strong className="text-sky-400">{previewSummary.totalLinhas}</strong></span>
+                      <span>TOTAL DE LINHAS: <strong className="text-accent">{previewSummary.totalLinhas}</strong></span>
                     </div>
                   </div>
                 </div>
 
                 {/* Sheet Selector */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-400 font-semibold">ABA DE DADOS:</span>
+                  <span className="text-sm text-ink-2 font-semibold">ABA DE DADOS:</span>
                   <select
                     value={selectedSheet}
                     onChange={(e) => handleSheetChange(e.target.value)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-surface border border-line-strong text-sm font-semibold text-accent focus:outline-none focus:ring-2 focus:ring-accent/40 cursor-pointer"
                   >
                     {sheets.map(s => (
                       <option key={s} value={s}>
@@ -376,59 +376,59 @@ export const ImportModal: React.FC<ImportModalProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 
                 {/* 👨‍🌾 PRODUTORES */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-950/60 to-slate-900 border border-blue-500/30 text-center relative overflow-hidden shadow-lg">
+                <div className="p-4 rounded-xl bg-accent-soft border border-accent/30 text-center relative overflow-hidden">
                   <div className="text-2xl mb-1">👨‍🌾</div>
-                  <div className="text-2xl font-black text-white tracking-tight">
+                  <div className="text-2xl font-semibold text-ink">
                     {previewSummary.produtoresUnicos}
                   </div>
-                  <div className="text-[11px] font-semibold text-blue-300 uppercase tracking-wider mt-0.5">
+                  <div className="text-xs font-semibold text-accent mt-0.5">
                     PRODUTORES
                   </div>
-                  <div className="text-[10px] text-slate-400">Identificados</div>
+                  <div className="text-xs text-ink-2">Identificados</div>
                 </div>
 
                 {/* 🏠 AVIÁRIOS */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-sky-950/60 to-slate-900 border border-sky-500/30 text-center relative overflow-hidden shadow-lg">
+                <div className="p-4 rounded-xl bg-accent-soft border border-accent/30 text-center relative overflow-hidden">
                   <div className="text-2xl mb-1">🏠</div>
-                  <div className="text-2xl font-black text-white tracking-tight">
+                  <div className="text-2xl font-semibold text-ink">
                     {previewSummary.aviariosUnicos}
                   </div>
-                  <div className="text-[11px] font-semibold text-sky-300 uppercase tracking-wider mt-0.5">
+                  <div className="text-xs font-semibold text-accent mt-0.5">
                     AVIÁRIOS
                   </div>
-                  <div className="text-[10px] text-slate-400">Identificados</div>
+                  <div className="text-xs text-ink-2">Identificados</div>
                 </div>
 
                 {/* 👷 TÉCNICOS */}
-                <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-950/60 to-slate-900 border border-amber-500/30 text-center relative overflow-hidden shadow-lg">
+                <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-center relative overflow-hidden">
                   <div className="text-2xl mb-1">👷</div>
-                  <div className="text-2xl font-black text-white tracking-tight">
+                  <div className="text-2xl font-semibold text-ink">
                     {previewSummary.tecnicosUnicos}
                   </div>
-                  <div className="text-[11px] font-semibold text-amber-300 uppercase tracking-wider mt-0.5">
+                  <div className="text-xs font-semibold text-amber-800 mt-0.5">
                     TÉCNICOS
                   </div>
-                  <div className="text-[10px] text-slate-400">Identificados</div>
+                  <div className="text-xs text-ink-2">Identificados</div>
                 </div>
 
                 {/* ⚠️ PENDÊNCIAS / ERROS */}
-                <div className={`p-4 rounded-2xl border text-center relative overflow-hidden shadow-lg ${
+                <div className={`p-4 rounded-xl border text-center relative overflow-hidden ${
                   previewSummary.linhasComErro > 0
-                    ? 'bg-rose-950/50 border-rose-500/40'
-                    : 'bg-emerald-950/50 border-emerald-500/40'
+                    ? 'bg-rose-50 border-rose-300'
+                    : 'bg-emerald-50 border-emerald-300'
                 }`}>
                   <div className="text-2xl mb-1">{previewSummary.linhasComErro > 0 ? '⚠️' : '✓'}</div>
-                  <div className={`text-2xl font-black tracking-tight ${
-                    previewSummary.linhasComErro > 0 ? 'text-rose-400' : 'text-emerald-400'
+                  <div className={`text-2xl font-semibold ${
+                    previewSummary.linhasComErro > 0 ? 'text-rose-800' : 'text-emerald-800'
                   }`}>
                     {previewSummary.linhasComErro}
                   </div>
-                  <div className={`text-[11px] font-semibold uppercase tracking-wider mt-0.5 ${
-                    previewSummary.linhasComErro > 0 ? 'text-rose-300' : 'text-emerald-300'
+                  <div className={`text-xs font-semibold mt-0.5 ${
+                    previewSummary.linhasComErro > 0 ? 'text-rose-800' : 'text-emerald-800'
                   }`}>
                     {previewSummary.linhasComErro > 0 ? 'PENDÊNCIAS' : 'TUDO PRONTO'}
                   </div>
-                  <div className="text-[10px] text-slate-400">
+                  <div className="text-xs text-ink-2">
                     {previewSummary.linhasComErro > 0 ? 'Registros c/ Erro' : '100% Válido'}
                   </div>
                 </div>
@@ -436,22 +436,22 @@ export const ImportModal: React.FC<ImportModalProps> = ({
               </div>
 
               {/* Preview Table Controls */}
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="text-slate-400 font-semibold">Filtrar Prévia:</span>
-                  <div className="flex rounded-xl bg-slate-800 p-1 border border-slate-700">
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-ink-2 font-semibold">Filtrar Prévia:</span>
+                  <div className="flex rounded-lg bg-sunken p-1 border border-line">
                     <button
                       onClick={() => setFilterPreviewStatus('all')}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                        filterPreviewStatus === 'all' ? 'bg-sky-500 text-white' : 'text-slate-400 hover:text-white'
+                      className={`px-3 py-1 rounded-lg text-sm font-semibold transition-all ${
+                        filterPreviewStatus === 'all' ? 'bg-accent text-white' : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       Todos ({previewSummary.totalLinhas})
                     </button>
                     <button
                       onClick={() => setFilterPreviewStatus('valid')}
-                      className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                        filterPreviewStatus === 'valid' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
+                      className={`px-3 py-1 rounded-lg text-sm font-semibold transition-all ${
+                        filterPreviewStatus === 'valid' ? 'bg-emerald-700 text-white' : 'text-ink-2 hover:text-ink'
                       }`}
                     >
                       Válidos ({previewSummary.linhasValidas})
@@ -459,8 +459,8 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                     {previewSummary.linhasComErro > 0 && (
                       <button
                         onClick={() => setFilterPreviewStatus('errors')}
-                        className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                          filterPreviewStatus === 'errors' ? 'bg-rose-600 text-white' : 'text-slate-400 hover:text-white'
+                        className={`px-3 py-1 rounded-lg text-sm font-semibold transition-all ${
+                          filterPreviewStatus === 'errors' ? 'bg-rose-700 text-white' : 'text-ink-2 hover:text-ink'
                         }`}
                       >
                         Erros ({previewSummary.linhasComErro})
@@ -469,15 +469,15 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                   </div>
                 </div>
 
-                <span className="text-slate-500 text-[11px]">
+                <span className="text-ink-3 text-xs">
                   Mostrando primeiras {filteredPreviewRows.length} linhas
                 </span>
               </div>
 
               {/* Data Grid Preview */}
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 overflow-hidden max-h-72 overflow-y-auto">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead className="sticky top-0 bg-slate-900 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider font-semibold">
+              <div className="rounded-xl border border-line bg-sunken overflow-x-auto max-h-72 overflow-y-auto">
+                <table className="w-full min-w-[640px] text-left text-sm border-collapse">
+                  <thead className="sticky top-0 bg-surface text-ink-2 border-b border-line text-xs font-semibold">
                     <tr>
                       <th className="py-2.5 px-3">Linha</th>
                       <th className="py-2.5 px-3">Produtor (Avicultor)</th>
@@ -486,28 +486,28 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                       <th className="py-2.5 px-3">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                  <tbody className="divide-y divide-line text-ink-2">
                     {filteredPreviewRows.map((row) => (
-                      <tr key={row.linha} className="hover:bg-slate-800/40 transition-colors">
-                        <td className="py-2 px-3 text-slate-500 font-mono text-[11px]">#{row.linha}</td>
-                        <td className="py-2 px-3 font-medium text-white">
-                          {row.avicultorClean || <span className="text-rose-400 italic">Vazio</span>}
+                      <tr key={row.linha} className="hover:bg-sunken transition-colors">
+                        <td className="py-2 px-3 text-ink-3 tabular-nums text-xs">#{row.linha}</td>
+                        <td className="py-2 px-3 font-medium text-ink">
+                          {row.avicultorClean || <span className="text-rose-800 italic">Vazio</span>}
                         </td>
                         <td className="py-2 px-3">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-sky-400 font-bold font-mono">
+                          <span className="px-2 py-0.5 rounded-md bg-sunken border border-line text-accent font-semibold tabular-nums">
                             {row.instalacaoClean || '--'}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-slate-400">
-                          {row.extensionistaClean || <span className="text-slate-600 italic">Não inf.</span>}
+                        <td className="py-2 px-3 text-ink-2">
+                          {row.extensionistaClean || <span className="text-ink-3 italic">Não inf.</span>}
                         </td>
                         <td className="py-2 px-3">
                           {row.isValid ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-semibold">
                               <CheckCircle2 className="w-3 h-3" /> Pronto
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20 text-[10px] font-semibold" title={row.erros.join(', ')}>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-300 text-xs font-semibold" title={row.erros.join(', ')}>
                               <XCircle className="w-3 h-3" /> {row.erros[0]}
                             </span>
                           )}
@@ -519,23 +519,23 @@ export const ImportModal: React.FC<ImportModalProps> = ({
               </div>
 
               {/* Action Buttons: Cancelar / Confirmar */}
-              <div className="flex items-center justify-between pt-4 border-t border-slate-800">
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-line">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 transition-all"
+                  className="px-4 py-2.5 rounded-lg text-sm font-semibold text-ink-2 hover:text-ink bg-sunken hover:bg-line transition-all"
                 >
-                  [ CANCELAR / TROCAR ARQUIVO ]
+                  Cancelar / trocar arquivo
                 </button>
 
                 <button
                   type="button"
                   onClick={handleStartImport}
                   disabled={previewSummary.linhasValidas === 0}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 via-sky-600 to-emerald-600 hover:from-blue-500 hover:to-emerald-500 shadow-lg shadow-sky-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2"
+                  className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white bg-accent hover:bg-accent-strong disabled:opacity-50 transition-all flex items-center justify-center gap-2"
                 >
                   <Database className="w-4 h-4" />
-                  <span>[ CONFIRMAR IMPORTAÇÃO ]</span>
+                  <span>Confirmar importação</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -549,55 +549,55 @@ export const ImportModal: React.FC<ImportModalProps> = ({
           {step === 'importing' && (
             <div className="py-12 px-6 text-center space-y-6">
               
-              <div className="w-16 h-16 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center mx-auto animate-pulse">
+              <div className="w-16 h-16 rounded-xl bg-accent-soft border border-accent/30 text-accent flex items-center justify-center mx-auto animate-pulse">
                 <RefreshCw className="w-8 h-8 animate-spin" />
               </div>
 
               <div>
-                <h3 className="text-xl font-black text-white">
+                <h3 className="text-xl font-semibold text-ink">
                   Importando dados com Upsert Seguro...
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-sm text-ink-2 mt-1">
                   {importProgress.message}
                 </p>
               </div>
 
               {/* Animated Progress Bar */}
               <div className="max-w-md mx-auto space-y-2">
-                <div className="w-full bg-slate-800 rounded-full h-3.5 p-0.5 border border-slate-700/80 overflow-hidden">
+                <div className="w-full bg-sunken rounded-full h-3.5 p-0.5 border border-line overflow-hidden">
                   <div
-                    className="bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 h-full rounded-full transition-all duration-300 ease-out shadow-lg shadow-sky-500/50"
+                    className="bg-accent h-full rounded-full transition-all duration-300 ease-out"
                     style={{ width: `${importProgress.percent}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-[11px] font-mono text-slate-400">
+                <div className="flex justify-between text-xs tabular-nums text-ink-2">
                   <span>PROGRESSO</span>
-                  <span className="font-bold text-sky-400">{importProgress.percent}%</span>
+                  <span className="font-semibold text-accent">{importProgress.percent}%</span>
                 </div>
               </div>
 
               {/* Progress Checklist Indicators */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl mx-auto pt-4 text-xs">
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 justify-center ${
-                  importProgress.percent >= 25 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800/40 border-slate-700 text-slate-500'
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl mx-auto pt-4 text-sm">
+                <div className={`p-2.5 rounded-lg border flex items-center gap-2 justify-center ${
+                  importProgress.percent >= 25 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-sunken border-line text-ink-3'
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Técnicos</span>
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 justify-center ${
-                  importProgress.percent >= 50 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800/40 border-slate-700 text-slate-500'
+                <div className={`p-2.5 rounded-lg border flex items-center gap-2 justify-center ${
+                  importProgress.percent >= 50 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-sunken border-line text-ink-3'
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Produtores</span>
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 justify-center ${
-                  importProgress.percent >= 75 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800/40 border-slate-700 text-slate-500'
+                <div className={`p-2.5 rounded-lg border flex items-center gap-2 justify-center ${
+                  importProgress.percent >= 75 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-sunken border-line text-ink-3'
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Aviários</span>
                 </div>
-                <div className={`p-2.5 rounded-xl border flex items-center gap-2 justify-center ${
-                  importProgress.percent >= 95 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-slate-800/40 border-slate-700 text-slate-500'
+                <div className={`p-2.5 rounded-lg border flex items-center gap-2 justify-center ${
+                  importProgress.percent >= 95 ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-sunken border-line text-ink-3'
                 }`}>
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Setups</span>
@@ -614,54 +614,54 @@ export const ImportModal: React.FC<ImportModalProps> = ({
             <div className="space-y-6">
               
               <div className="text-center space-y-2">
-                <div className="w-16 h-16 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-xl shadow-emerald-500/20">
+                <div className="w-16 h-16 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-2xl font-black text-white">
+                <h3 className="text-2xl font-semibold text-ink">
                   IMPORTAÇÃO CONCLUÍDA COM SUCESSO!
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-sm text-ink-2">
                   Todos os dados foram processados e integrados sem duplicidade no Supabase.
                 </p>
               </div>
 
               {/* Detailed Breakdown Card */}
-              <div className="p-5 rounded-2xl bg-slate-800/70 border border-slate-700 divide-y divide-slate-700/60 text-xs">
+              <div className="p-5 rounded-xl bg-sunken border border-line divide-y divide-line text-sm">
                 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 text-center">
                   <div>
-                    <div className="text-lg font-black text-sky-400">
-                      {importResult.produtores_criados} <span className="text-xs text-slate-400 font-normal">/ {importResult.produtores_atualizados}</span>
+                    <div className="text-lg font-semibold text-accent">
+                      {importResult.produtores_criados} <span className="text-sm text-ink-2 font-normal">/ {importResult.produtores_atualizados}</span>
                     </div>
-                    <div className="text-[11px] text-slate-300">Produtores (Criados / Atualizados)</div>
+                    <div className="text-xs text-ink-2">Produtores (Criados / Atualizados)</div>
                   </div>
 
                   <div>
-                    <div className="text-lg font-black text-sky-400">
-                      {importResult.aviarios_criados} <span className="text-xs text-slate-400 font-normal">/ {importResult.aviarios_atualizados}</span>
+                    <div className="text-lg font-semibold text-accent">
+                      {importResult.aviarios_criados} <span className="text-sm text-ink-2 font-normal">/ {importResult.aviarios_atualizados}</span>
                     </div>
-                    <div className="text-[11px] text-slate-300">Aviários (Criados / Atualizados)</div>
+                    <div className="text-xs text-ink-2">Aviários (Criados / Atualizados)</div>
                   </div>
 
                   <div>
-                    <div className="text-lg font-black text-amber-400">
-                      {importResult.tecnicos_criados} <span className="text-xs text-slate-400 font-normal">/ {importResult.tecnicos_atualizados}</span>
+                    <div className="text-lg font-semibold text-amber-800">
+                      {importResult.tecnicos_criados} <span className="text-sm text-ink-2 font-normal">/ {importResult.tecnicos_atualizados}</span>
                     </div>
-                    <div className="text-[11px] text-slate-300">Técnicos (Criados / Atualizados)</div>
+                    <div className="text-xs text-ink-2">Técnicos (Criados / Atualizados)</div>
                   </div>
 
                   <div>
-                    <div className="text-lg font-black text-emerald-400">
-                      {importResult.setups_criados} <span className="text-xs text-slate-400 font-normal">/ {importResult.setups_atualizados}</span>
+                    <div className="text-lg font-semibold text-emerald-800">
+                      {importResult.setups_criados} <span className="text-sm text-ink-2 font-normal">/ {importResult.setups_atualizados}</span>
                     </div>
-                    <div className="text-[11px] text-slate-300">Setups (Criados / Atualizados)</div>
+                    <div className="text-xs text-ink-2">Setups (Criados / Atualizados)</div>
                   </div>
                 </div>
 
-                <div className="pt-3 flex flex-wrap items-center justify-between text-[11px] text-slate-400">
-                  <span>Total de Registros Analisados: <strong className="text-white">{importResult.total_registros}</strong></span>
-                  <span>Registros com Erro: <strong className={importResult.registros_com_erro > 0 ? 'text-rose-400' : 'text-emerald-400'}>{importResult.registros_com_erro}</strong></span>
-                  <span>Arquivo: <strong className="text-sky-300">{importResult.nome_arquivo}</strong> ({importResult.aba_origem})</span>
+                <div className="pt-3 flex flex-wrap items-center justify-between text-xs text-ink-2">
+                  <span>Total de Registros Analisados: <strong className="text-ink">{importResult.total_registros}</strong></span>
+                  <span>Registros com Erro: <strong className={importResult.registros_com_erro > 0 ? 'text-rose-800' : 'text-emerald-800'}>{importResult.registros_com_erro}</strong></span>
+                  <span>Arquivo: <strong className="text-accent">{importResult.nome_arquivo}</strong> ({importResult.aba_origem})</span>
                 </div>
 
               </div>
@@ -674,10 +674,10 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                     <button
                       type="button"
                       onClick={handleDownloadErrorReport}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold text-rose-300 bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 transition-all flex items-center gap-2"
+                      className="px-4 py-2.5 rounded-lg text-sm font-semibold text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-300 transition-all flex items-center gap-2"
                     >
                       <Download className="w-4 h-4" />
-                      <span>[ BAIXAR RELATÓRIO DE ERROS ]</span>
+                      <span>Baixar relatório de erros</span>
                     </button>
                   )}
                   
@@ -687,19 +687,19 @@ export const ImportModal: React.FC<ImportModalProps> = ({
                       onClose();
                       onViewHistory();
                     }}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition-all flex items-center gap-2"
+                    className="px-4 py-2.5 rounded-lg text-sm font-semibold text-ink-2 bg-sunken hover:bg-line border border-line transition-all flex items-center gap-2"
                   >
-                    <FileText className="w-4 h-4 text-sky-400" />
-                    <span>[ VER RELATÓRIO / HISTÓRICO ]</span>
+                    <FileText className="w-4 h-4 text-accent" />
+                    <span>Ver relatório / histórico</span>
                   </button>
                 </div>
 
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 shadow-lg shadow-sky-600/30 transition-all transform hover:-translate-y-0.5 active:scale-95"
+                  className="px-6 py-2.5 rounded-lg text-sm font-semibold text-white bg-accent hover:bg-accent-strong transition-all"
                 >
-                  [ CONCLUIR E VISUALIZAR DADOS ]
+                  Concluir e visualizar dados
                 </button>
 
               </div>

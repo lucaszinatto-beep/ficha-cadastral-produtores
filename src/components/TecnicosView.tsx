@@ -269,38 +269,38 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 animate-bounce">
+        <div className="fixed bottom-24 lg:bottom-6 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-emerald-700 text-white text-sm font-semibold px-4 py-3 rounded-lg shadow-2xl flex items-center gap-2">
           <Check className="w-4 h-4" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Header & Ações */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-slate-900 border border-slate-700/80 rounded-3xl p-6 shadow-xl">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 bg-surface border border-line rounded-xl p-4 sm:p-6">
         <div className="flex items-center gap-3">
-          <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-inner">
+          <div className="p-3 rounded-xl bg-accent-soft text-accent border border-accent/30">
             <UserCheck className="w-6 h-6" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">
+            <h2 className="text-xl font-semibold text-ink">
               Extensionistas & Técnicos ({tecnicos.length})
             </h2>
-            <p className="text-xs text-slate-400">
-              Equipe técnica responsável pelo acompanhamento dos lotes e granjas Bello Alimentos.
+            <p className="text-sm text-ink-2">
+              Equipe técnica responsável pelo acompanhamento dos lotes e granjas {currentCompany.nome}.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 xl:shrink-0">
           {/* Campo de Busca */}
           <div className="w-full sm:w-64 relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
             <input
               type="text"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="Buscar por nome ou unidade..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full min-h-11 pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
             />
           </div>
 
@@ -308,7 +308,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
           {userLevel >= 50 && (
             <button
               onClick={handleOpenCreateModal}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-semibold text-xs shadow-lg shadow-blue-600/30 border border-sky-400/30 transition-all hover:scale-[1.02] active:scale-[0.98]"
+              className="w-full sm:w-auto min-h-11 whitespace-nowrap flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-accent hover:bg-accent-strong text-white font-semibold text-sm border border-transparent transition-all"
             >
               <Plus className="w-4 h-4" />
               <span>Cadastrar Extensionista</span>
@@ -319,10 +319,10 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
 
       {/* Grid de Técnicos */}
       {filteredTecnicos.length === 0 ? (
-        <div className="bg-slate-900/50 border border-slate-800 rounded-3xl p-12 text-center text-slate-400">
-          <UserCheck className="w-12 h-12 mx-auto text-slate-600 mb-3" />
-          <p className="text-base font-semibold text-slate-300">Nenhum extensionista encontrado</p>
-          <p className="text-xs text-slate-500 mt-1">
+        <div className="bg-surface border border-line rounded-xl p-12 text-center text-ink-2">
+          <UserCheck className="w-12 h-12 mx-auto text-ink-3 mb-3" />
+          <p className="text-base font-semibold text-ink-2">Nenhum extensionista encontrado</p>
+          <p className="text-sm text-ink-3 mt-1">
             {filter ? 'Tente ajustar sua busca ou cadastre um novo.' : 'Cadastre o primeiro extensionista usando o botão acima.'}
           </p>
         </div>
@@ -336,19 +336,19 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
               <div
                 key={tecnico.id}
                 onClick={() => handleOpenDetailModal(tecnico)}
-                className="bg-slate-900 border border-slate-800 hover:border-amber-500/80 hover:bg-slate-900/90 rounded-2xl p-5 shadow-lg transition-all hover:-translate-y-0.5 group flex flex-col justify-between cursor-pointer"
+                className="bg-surface border border-line hover:border-accent/30 hover:bg-sunken rounded-xl p-5 transition-all group flex flex-col justify-between cursor-pointer"
                 title={`Clique para ver os produtores vinculados a ${tecnico.nome}`}
               >
                 <div>
                   {/* Top do Card: Nome, Unidade e Ações */}
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div>
-                      <h3 className="text-sm font-bold text-white group-hover:text-amber-300 transition-colors uppercase tracking-tight">
+                      <h3 className="text-sm font-semibold text-ink group-hover:text-accent-strong transition-colors">
                         {tecnico.nome}
                       </h3>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-slate-400">
-                        <Building className="w-3 h-3 text-slate-500" />
-                        <span>{tecnico.unidade || 'Bello Alimentos'}</span>
+                      <div className="flex items-center gap-1.5 mt-0.5 text-xs text-ink-2">
+                        <Building className="w-3 h-3 text-ink-3" />
+                        <span>{tecnico.unidade || currentCompany.nome}</span>
                       </div>
                     </div>
 
@@ -361,7 +361,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                             handleOpenEditModal(tecnico);
                           }}
                           title="Editar Extensionista"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-sky-600/30 text-slate-400 hover:text-sky-300 border border-slate-700/60 hover:border-sky-500/40 transition-colors"
+                          className="shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg bg-sunken hover:bg-accent-soft text-ink-2 hover:text-accent-strong border border-line hover:border-accent/30 transition-colors"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
@@ -375,7 +375,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                             setDeletingTecnico(tecnico);
                           }}
                           title="Excluir Extensionista"
-                          className="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 border border-slate-700/60 hover:border-rose-500/40 transition-colors"
+                          className="shrink-0 w-11 h-11 lg:w-9 lg:h-9 inline-flex items-center justify-center rounded-lg bg-sunken hover:bg-rose-100 text-ink-2 hover:text-rose-800 border border-line hover:border-rose-300 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -385,16 +385,16 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
 
                   {/* Contatos (se houver) */}
                   {(tecnico.telefone || tecnico.email) && (
-                    <div className="flex flex-wrap gap-2 mb-3 pt-1 text-[11px] text-slate-400">
+                    <div className="flex flex-wrap gap-2 mb-3 pt-1 text-xs text-ink-2">
                       {tecnico.telefone && (
-                        <div className="flex items-center gap-1 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800">
-                          <Phone className="w-2.5 h-2.5 text-sky-400" />
+                        <div className="flex items-center gap-1 bg-sunken px-2 py-0.5 rounded-md border border-line">
+                          <Phone className="w-2.5 h-2.5 text-accent" />
                           <span>{tecnico.telefone}</span>
                         </div>
                       )}
                       {tecnico.email && (
-                        <div className="flex items-center gap-1 bg-slate-950 px-2 py-0.5 rounded-md border border-slate-800">
-                          <Mail className="w-2.5 h-2.5 text-amber-400" />
+                        <div className="flex items-center gap-1 bg-sunken px-2 py-0.5 rounded-md border border-line">
+                          <Mail className="w-2.5 h-2.5 text-accent" />
                           <span className="truncate max-w-[140px]" title={tecnico.email}>{tecnico.email}</span>
                         </div>
                       )}
@@ -403,22 +403,22 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                 </div>
 
                 {/* Métricas e Aviários */}
-                <div className="space-y-2 pt-3 border-t border-slate-800 text-xs text-slate-300">
+                <div className="space-y-2 pt-3 border-t border-line text-sm text-ink-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Aviários Vinculados:</span>
-                    <span className="px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] font-bold text-amber-400">
+                    <span className="text-ink-3">Aviários Vinculados:</span>
+                    <span className="px-2 py-0.5 rounded-full bg-accent-soft border border-accent/30 text-xs font-semibold text-accent">
                       {aviariosDoTecnico.length} {aviariosDoTecnico.length === 1 ? 'aviário' : 'aviários'}
                     </span>
                   </div>
 
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-500">Produtores Atendidos:</span>
-                    <span className="font-bold text-white">{produtoresAtendidos.size}</span>
+                    <span className="text-ink-3">Produtores Atendidos:</span>
+                    <span className="font-semibold text-ink">{produtoresAtendidos.size}</span>
                   </div>
 
                   {aviariosDoTecnico.length > 0 && (
                     <div className="pt-2">
-                      <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                      <span className="text-xs font-semibold text-ink-3 block mb-1">
                         Alguns Aviários Vinculados:
                       </span>
                       <div className="flex flex-wrap gap-1">
@@ -429,14 +429,14 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                               e.stopPropagation();
                               onSelectProdutorAndAviario(a.produtor_id, a.id);
                             }}
-                            className="px-2 py-0.5 rounded bg-slate-950 hover:bg-amber-600 hover:text-white border border-slate-800 text-slate-400 hover:text-white text-[11px] font-mono transition-all flex items-center gap-1"
+                            className="px-2 py-0.5 rounded bg-sunken hover:bg-accent-strong hover:text-white border border-line text-ink-2 hover:text-white text-xs tabular-nums transition-all flex items-center gap-1"
                           >
                             <Home className="w-2.5 h-2.5" />
                             <span>{a.produtor?.nome?.split(' ')[0]} - {a.numero_instalacao}</span>
                           </button>
                         ))}
                         {aviariosDoTecnico.length > 6 && (
-                          <span className="text-[10px] text-slate-500 self-center">
+                          <span className="text-xs text-ink-3 self-center">
                             +{aviariosDoTecnico.length - 6} outros
                           </span>
                         )}
@@ -445,12 +445,12 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                   )}
 
                   {/* Botão de Ação do Card para Detalhes */}
-                  <div className="pt-3 mt-1 border-t border-slate-800/80 flex items-center justify-between text-xs text-amber-400 group-hover:text-amber-300 font-semibold transition-colors">
+                  <div className="pt-3 mt-1 border-t border-line flex items-center justify-between text-sm text-accent group-hover:text-accent-strong font-semibold transition-colors">
                     <span className="flex items-center gap-1.5">
                       <Users className="w-3.5 h-3.5" />
                       <span>Ver {produtoresAtendidos.size} {produtoresAtendidos.size === 1 ? 'produtor' : 'produtores'} vinculados</span>
                     </span>
-                    <ArrowRight className="w-3.5 h-3.5 transform group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                   </div>
                 </div>
               </div>
@@ -463,22 +463,22 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
       {/* MODAL DE CADASTRO / EDIÇÃO DE EXTENSIONISTA                               */}
       {/* ========================================================================= */}
       {isFormModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md shadow-2xl overflow-hidden animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-fade-in">
+          <div className="bg-surface border border-line rounded-xl w-full max-w-md shadow-2xl animate-scale-up max-h-[calc(100dvh-2rem)] overflow-y-auto">
             
             {/* Header Modal */}
-            <div className="px-6 py-4 bg-slate-800/80 border-b border-slate-700 flex items-center justify-between">
+            <div className="px-6 py-4 bg-sunken border-b border-line flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-blue-500/10 text-sky-400 border border-sky-500/20">
+                <div className="p-2 rounded-lg bg-accent-soft text-accent border border-accent/30">
                   {editingTecnico ? <Pencil className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 </div>
-                <h3 className="text-base font-bold text-white">
+                <h3 className="text-base font-semibold text-ink">
                   {editingTecnico ? 'Editar Extensionista' : 'Cadastrar Extensionista'}
                 </h3>
               </div>
               <button
                 onClick={() => setIsFormModalOpen(false)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-700 transition-colors"
+                className="text-ink-2 hover:text-ink shrink-0 w-11 h-11 flex items-center justify-center rounded-lg hover:bg-line transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -487,16 +487,16 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
             {/* Formulário */}
             <form onSubmit={handleSaveForm} className="p-6 space-y-4">
               {formError && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+                <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-sm flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 text-rose-800" />
                   <span>{formError}</span>
                 </div>
               )}
 
               {/* Nome */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
-                  Nome Completo <span className="text-rose-400">*</span>
+                <label className="block text-sm font-semibold text-ink-2 mb-1">
+                  Nome Completo <span className="text-rose-800">*</span>
                 </label>
                 <input
                   type="text"
@@ -504,28 +504,28 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                   placeholder="Ex: BRUNO FAGANELLO"
                   value={formData.nome}
                   onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 uppercase"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-line-strong text-ink text-sm placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 uppercase"
                 />
               </div>
 
               {/* Unidade */}
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">
+                <label className="block text-sm font-semibold text-ink-2 mb-1">
                   Unidade / Polo
                 </label>
                 <input
                   type="text"
-                  placeholder="Ex: Bello Alimentos"
+                  placeholder={`Ex: ${currentCompany.nome}`}
                   value={formData.unidade}
                   onChange={(e) => setFormData({ ...formData, unidade: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-line-strong text-ink text-sm placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
                 />
               </div>
 
               {/* Telefone & E-mail */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">
                     Telefone / WhatsApp
                   </label>
                   <input
@@ -533,12 +533,12 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                     placeholder="Ex: (67) 99999-0000"
                     value={formData.telefone}
                     onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-line-strong text-ink text-sm placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
+                  <label className="block text-sm font-semibold text-ink-2 mb-1">
                     E-mail
                   </label>
                   <input
@@ -546,25 +546,25 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                     placeholder="Ex: tecnico@bello.com.br"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-line-strong text-ink text-sm placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
                   />
                 </div>
               </div>
 
               {/* Ações do Modal */}
-              <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-800">
+              <div className="pt-4 flex items-center justify-end gap-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsFormModalOpen(false)}
                   disabled={isSaving}
-                  className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+                  className="px-4 py-2 text-sm font-semibold text-ink-2 hover:text-ink rounded-lg hover:bg-sunken transition-colors"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-500 hover:to-sky-400 text-white font-semibold text-xs shadow-lg shadow-blue-600/30 border border-sky-400/30 transition-all disabled:opacity-50"
+                  className="flex items-center gap-2 px-5 py-2 rounded-lg bg-accent hover:bg-accent-strong text-white font-semibold text-sm border border-transparent transition-all disabled:opacity-50"
                 >
                   {isSaving ? (
                     <>
@@ -588,30 +588,30 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
       {/* MODAL DE CONFIRMAÇÃO DE EXCLUSÃO                                          */}
       {/* ========================================================================= */}
       {deletingTecnico && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md shadow-2xl p-6 space-y-4 animate-scale-up">
-            <div className="flex items-center gap-3 text-rose-400">
-              <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/20">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/50 animate-fade-in">
+          <div className="bg-surface border border-line rounded-xl w-full max-w-md shadow-2xl p-6 space-y-4 animate-scale-up max-h-[calc(100dvh-2rem)] overflow-y-auto">
+            <div className="flex items-center gap-3 text-rose-800">
+              <div className="p-3 rounded-xl bg-rose-50 border border-rose-300">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Excluir Extensionista</h3>
-                <p className="text-xs text-slate-400">Ação irreversível no banco de dados.</p>
+                <h3 className="text-base font-semibold text-ink">Excluir Extensionista</h3>
+                <p className="text-sm text-ink-2">Ação irreversível no banco de dados.</p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-300">
-              Deseja realmente remover o extensionista <strong className="text-white uppercase">{deletingTecnico.nome}</strong>?
+            <p className="text-sm text-ink-2">
+              Deseja realmente remover o extensionista <strong className="text-ink uppercase">{deletingTecnico.nome}</strong>?
             </p>
 
             {aviarios.filter(a => a.tecnico_id === deletingTecnico.id).length > 0 && (
-              <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs">
+              <div className="p-3 rounded-lg bg-accent-soft border border-accent/30 text-accent text-sm">
                 ⚠️ Este técnico possui <strong>{aviarios.filter(a => a.tecnico_id === deletingTecnico.id).length} aviários</strong> vinculados. Ao excluir, esses aviários continuarão cadastrados mas ficarão sem técnico atribuído.
               </div>
             )}
 
             {deleteError && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-sm">
                 {deleteError}
               </div>
             )}
@@ -621,7 +621,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                 type="button"
                 onClick={() => setDeletingTecnico(null)}
                 disabled={isDeleting}
-                className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 text-sm font-semibold text-ink-2 hover:text-ink rounded-lg hover:bg-sunken transition-colors"
               >
                 Cancelar
               </button>
@@ -629,7 +629,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                 type="button"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs shadow-lg shadow-rose-600/30 border border-rose-400/30 transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold text-sm border border-transparent transition-all disabled:opacity-50"
               >
                 {isDeleting ? (
                   <>
@@ -652,25 +652,25 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
       {/* MODAL: RELAÇÃO COMPLETA DE PRODUTORES VINCULADOS AO EXTENSIONISTA          */}
       {/* ========================================================================= */}
       {selectedTecnicoForDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-slate-950/85 backdrop-blur-md animate-fade-in no-print">
-          <div className="bg-slate-900 border border-slate-700/80 rounded-3xl w-full max-w-4xl max-h-[90vh] shadow-2xl flex flex-col overflow-hidden animate-scale-up">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-ink/50 animate-fade-in no-print">
+          <div className="bg-surface border border-line rounded-xl w-full max-w-4xl max-h-[90vh] shadow-2xl flex flex-col overflow-hidden animate-scale-up">
             
             {/* Header do Modal */}
-            <div className="px-6 py-5 bg-gradient-to-r from-slate-900 via-slate-850 to-slate-900 border-b border-slate-800 flex items-center justify-between">
+            <div className="px-6 py-5 bg-accent-soft border-b border-line flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-3 rounded-2xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shadow-inner">
+                <div className="p-3 rounded-xl bg-accent-soft text-accent border border-accent/30">
                   <UserCheck className="w-6 h-6" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-white uppercase tracking-tight">
+                    <h3 className="text-lg font-semibold text-ink">
                       {selectedTecnicoForDetail.nome}
                     </h3>
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300">
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sunken border border-line text-ink-2">
                       {selectedTecnicoForDetail.unidade || currentCompany.nome}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-sm text-ink-2 mt-0.5">
                     Relação completa de produtores e aviários atendidos por este extensionista
                   </p>
                 </div>
@@ -679,7 +679,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedTecnicoForDetail(null)}
-                className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent hover:border-slate-700 transition-colors"
+                className="p-2 rounded-lg text-ink-2 hover:text-ink hover:bg-sunken border border-transparent hover:border-line-strong transition-colors"
                 title="Fechar"
               >
                 <X className="w-5 h-5" />
@@ -687,24 +687,24 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
             </div>
 
             {/* Barra de Busca e Métricas */}
-            <div className="p-5 border-b border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-3">
+            <div className="p-5 border-b border-line bg-sunken flex flex-wrap items-center justify-between gap-3">
               <div className="relative flex-1 min-w-[240px]">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-2" />
                 <input
                   type="text"
                   value={searchProdutorTerm}
                   onChange={(e) => setSearchProdutorTerm(e.target.value)}
                   placeholder="Pesquisar produtor por nome ou município..."
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                  className="w-full min-h-11 pl-9 pr-3 py-2 text-sm rounded-lg bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40"
                 />
               </div>
 
-              <div className="flex items-center gap-2 text-xs">
-                <span className="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 font-mono">
-                  Produtores: <strong className="text-white">{detailProdutores.length}</strong>
+              <div className="flex items-center gap-2 text-sm">
+                <span className="px-3 py-1.5 rounded-lg bg-sunken border border-line text-ink-2 tabular-nums">
+                  Produtores: <strong className="text-ink">{detailProdutores.length}</strong>
                 </span>
-                <span className="px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-slate-300 font-mono">
-                  Aviários: <strong className="text-amber-400">{detailTotalAviarios}</strong>
+                <span className="px-3 py-1.5 rounded-lg bg-sunken border border-line text-ink-2 tabular-nums">
+                  Aviários: <strong className="text-accent">{detailTotalAviarios}</strong>
                 </span>
               </div>
             </div>
@@ -712,35 +712,35 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
             {/* Lista de Produtores */}
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {filteredDetailProdutores.length === 0 ? (
-                <div className="text-center py-12 text-slate-500 text-xs">
-                  <Users className="w-10 h-10 mx-auto mb-2 text-slate-600 opacity-60" />
-                  <p className="font-semibold text-slate-400">Nenhum produtor encontrado com os critérios de busca.</p>
+                <div className="text-center py-12 text-ink-3 text-sm">
+                  <Users className="w-10 h-10 mx-auto mb-2 text-ink-3 opacity-60" />
+                  <p className="font-semibold text-ink-2">Nenhum produtor encontrado com os critérios de busca.</p>
                 </div>
               ) : (
                 filteredDetailProdutores.map(({ produtor, produtorAviarios, setupsConcluidos }) => (
                   <div
                     key={produtor.id}
-                    className="p-4 rounded-2xl bg-slate-950/60 border border-slate-800 hover:border-slate-700 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all"
+                    className="p-4 rounded-xl bg-sunken border border-line hover:border-line-strong flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all"
                   >
                     <div className="space-y-1.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-white tracking-tight">
+                        <span className="text-sm font-semibold text-ink">
                           {produtor.nome}
                         </span>
                         {produtor.municipio && (
-                          <span className="text-[11px] text-slate-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-800">
+                          <span className="text-xs text-ink-2 px-2 py-0.5 rounded bg-surface border border-line">
                             {produtor.municipio}
                           </span>
                         )}
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 font-mono">
+                        <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-accent-soft border border-accent/30 text-accent tabular-nums">
                           {produtorAviarios.length} {produtorAviarios.length === 1 ? 'aviário' : 'aviários'}
                         </span>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border font-mono ${
+                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border tabular-nums ${
                           setupsConcluidos === produtorAviarios.length && produtorAviarios.length > 0
-                            ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
                             : setupsConcluidos > 0
-                            ? 'bg-amber-500/10 border-amber-500/20 text-amber-400'
-                            : 'bg-slate-800 border-slate-700 text-slate-400'
+                            ? 'bg-accent-soft border-accent/30 text-accent'
+                            : 'bg-sunken border-line text-ink-2'
                         }`}>
                           {setupsConcluidos}/{produtorAviarios.length} setups
                         </span>
@@ -748,7 +748,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
 
                       {/* Lista de aviários */}
                       <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Aviários:</span>
+                        <span className="text-xs font-semibold text-ink-3">Aviários:</span>
                         {produtorAviarios.map(av => (
                           <button
                             key={av.id}
@@ -758,9 +758,9 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                               setSelectedTecnicoForDetail(null);
                             }}
                             title="Abrir Ficha deste Aviário"
-                            className="px-2 py-0.5 rounded-md bg-slate-900 hover:bg-amber-600 hover:text-white border border-slate-800 text-[11px] font-mono text-slate-300 transition-colors flex items-center gap-1"
+                            className="px-2 py-0.5 rounded-md bg-surface hover:bg-accent-strong hover:text-white border border-line text-xs tabular-nums text-ink-2 transition-colors flex items-center gap-1"
                           >
-                            <Home className="w-2.5 h-2.5 text-slate-500" />
+                            <Home className="w-2.5 h-2.5 text-ink-3" />
                             <span>Inst. {av.numero_instalacao}</span>
                           </button>
                         ))}
@@ -773,7 +773,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                         <button
                           type="button"
                           onClick={(e) => handleOpenTransferModal(produtor, produtorAviarios, e)}
-                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-400/50 text-xs font-semibold shadow-sm transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent-soft hover:bg-accent-soft text-accent border border-accent/30 hover:border-accent/30 text-sm font-semibold transition-all whitespace-nowrap cursor-pointer"
                           title="Alterar extensionista responsável por todos os aviários deste produtor"
                         >
                           <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -787,14 +787,14 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
             </div>
 
             {/* Footer do Modal */}
-            <div className="px-6 py-4 bg-slate-950/80 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-              <span className="text-[11px]">
+            <div className="px-6 py-4 bg-sunken border-t border-line flex items-center justify-between text-sm text-ink-2">
+              <span className="text-xs">
                 ℹ️ A alteração do extensionista atualiza automaticamente todos os aviários do produtor sem perder fichas ou fotos.
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedTecnicoForDetail(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs transition-colors"
+                className="px-4 py-2 rounded-lg bg-sunken hover:bg-line text-ink font-medium text-sm transition-colors"
               >
                 Fechar
               </button>
@@ -808,42 +808,42 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
       {/* MODAL: TRANSFERÊNCIA DE EXTENSIONISTA DE UM PRODUTOR                       */}
       {/* ========================================================================= */}
       {transferringProdutor && selectedTecnicoForDetail && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md animate-fade-in no-print">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md shadow-2xl p-6 space-y-4 animate-scale-up">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-ink/50 animate-fade-in no-print">
+          <div className="bg-surface border border-line rounded-xl w-full max-w-md shadow-2xl p-6 space-y-4 animate-scale-up max-h-[calc(100dvh-2rem)] overflow-y-auto">
             
-            <div className="flex items-center gap-3 text-amber-400">
-              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+            <div className="flex items-center gap-3 text-accent">
+              <div className="p-3 rounded-xl bg-accent-soft border border-accent/30">
                 <ArrowRightLeft className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Transferir Produtor</h3>
-                <p className="text-xs text-slate-400">Alterar extensionista responsável</p>
+                <h3 className="text-base font-semibold text-ink">Transferir Produtor</h3>
+                <p className="text-sm text-ink-2">Alterar extensionista responsável</p>
               </div>
             </div>
 
-            <div className="space-y-3 py-2 text-xs">
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                <div className="text-slate-400 text-[11px]">Produtor:</div>
-                <div className="text-sm font-bold text-white">{transferringProdutor.nome}</div>
-                <div className="text-[11px] text-slate-400">
-                  Total de aviários a transferir: <strong className="text-amber-400 font-mono">{transferringAviarios.length}</strong>
+            <div className="space-y-3 py-2 text-sm">
+              <div className="p-3.5 rounded-lg bg-sunken border border-line space-y-1">
+                <div className="text-ink-2 text-xs">Produtor:</div>
+                <div className="text-sm font-semibold text-ink">{transferringProdutor.nome}</div>
+                <div className="text-xs text-ink-2">
+                  Total de aviários a transferir: <strong className="text-accent tabular-nums">{transferringAviarios.length}</strong>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-1">
-                <div className="text-slate-400 text-[11px]">Extensionista Atual:</div>
-                <div className="text-sm font-bold text-rose-300">{selectedTecnicoForDetail.nome}</div>
+              <div className="p-3.5 rounded-lg bg-sunken border border-line space-y-1">
+                <div className="text-ink-2 text-xs">Extensionista Atual:</div>
+                <div className="text-sm font-semibold text-rose-800">{selectedTecnicoForDetail.nome}</div>
               </div>
 
               <form onSubmit={handleConfirmTransfer} className="space-y-4 pt-1">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                  <label className="block text-sm font-semibold text-ink-2 mb-1.5">
                     Novo Extensionista Responsável *
                   </label>
                   <select
                     value={targetTecnicoId}
                     onChange={(e) => setTargetTecnicoId(e.target.value)}
-                    className="w-full px-3 py-2.5 text-xs rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2.5 text-sm rounded-lg bg-surface border border-line-strong text-ink focus:outline-none focus:ring-2 focus:ring-accent/40"
                     required
                   >
                     <option value="">Selecione o novo extensionista...</option>
@@ -857,12 +857,12 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                   </select>
                 </div>
 
-                <div className="p-3 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-300 text-[11.5px] leading-relaxed">
+                <div className="p-3 rounded-lg bg-accent-soft border border-accent/30 text-accent text-xs leading-relaxed">
                   🛡️ <strong>Segurança e Preservação:</strong> Todos os <strong>{transferringAviarios.length} aviários</strong> deste produtor serão transferidos para o novo extensionista. Fichas técnicas, fotos anexadas, medições e históricos serão integralmente preservados.
                 </div>
 
                 {transferError && (
-                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs">
+                  <div className="p-3 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 text-sm">
                     {transferError}
                   </div>
                 )}
@@ -876,7 +876,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                       setTargetTecnicoId('');
                     }}
                     disabled={isTransferring}
-                    className="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors"
+                    className="px-4 py-2 text-sm font-semibold text-ink-2 hover:text-ink rounded-lg hover:bg-sunken transition-colors"
                   >
                     Cancelar
                   </button>
@@ -884,7 +884,7 @@ export const TecnicosView: React.FC<TecnicosViewProps> = ({
                   <button
                     type="submit"
                     disabled={isTransferring || !targetTecnicoId}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-white font-semibold text-xs shadow-lg shadow-amber-600/30 border border-amber-400/30 transition-all disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold text-sm border border-transparent transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {isTransferring ? (
                       <>

@@ -328,19 +328,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 flex flex-col justify-center items-center p-4 selection:bg-sky-500 selection:text-white relative overflow-hidden">
+    <div
+      className="min-h-screen bg-canvas flex flex-col justify-center items-center p-4"
+      style={{ '--company-accent': targetCompany.cor_primaria } as React.CSSProperties}
+    >
       
-      {/* Elementos Decorativos de Fundo */}
-      <div 
-        className="absolute -top-40 -left-40 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20"
-        style={{ backgroundColor: targetCompany.cor_primaria }}
-      />
-      <div 
-        className="absolute -bottom-40 -right-40 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20"
-        style={{ backgroundColor: targetCompany.cor_destaque }}
-      />
-
-      <div className="w-full max-w-md bg-slate-900/90 border border-slate-800 rounded-3xl p-8 shadow-2xl shadow-black/50 backdrop-blur-xl space-y-6 relative z-10 animate-scale-up">
+      <div className="w-full max-w-md bg-surface border border-line rounded-xl p-8 shadow-2xl space-y-6 relative z-10 animate-scale-up max-h-[calc(100dvh-2rem)] overflow-y-auto">
         
         {/* Botão Voltar para Seleção de Empresa */}
         {onBackToCompanySelect && (
@@ -351,10 +344,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
               setSuccessMessage(null);
               onBackToCompanySelect();
             }}
-            className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors cursor-pointer group"
+            className="inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink transition-colors cursor-pointer group"
           >
             <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
-            <span>← Voltar para seleção de empresa</span>
+            <span>Voltar para seleção de empresa</span>
           </button>
         )}
 
@@ -364,27 +357,27 @@ export const LoginView: React.FC<LoginViewProps> = ({
             company={targetCompany}
             variant="card"
             className="h-12 max-w-[190px] w-auto"
-            containerClassName="rounded-2xl p-3 shadow-lg border border-slate-700/50 max-w-[220px] mx-auto overflow-hidden relative z-10 transition-all duration-500"
+            containerClassName="rounded-2xl p-3 border border-line max-w-[220px] mx-auto overflow-hidden relative z-10 transition-all duration-500"
           />
           
           <div>
-            <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11px] font-bold uppercase tracking-wider mb-1.5 ${targetCompany.badgeBg} ${targetCompany.badgeBorder} ${targetCompany.badgeText}`}>
+            <div className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-semibold mb-1.5 ${targetCompany.badgeBg} ${targetCompany.badgeBorder} ${targetCompany.badgeText}`}>
               <Sparkles className="w-3 h-3" />
               <span>{unit ? `${targetCompany.nome} • ${unit.nome}` : targetCompany.nome}</span>
             </div>
             
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight uppercase leading-none mt-1">
+            <h1 className="text-xl sm:text-2xl font-semibold text-ink leading-none mt-1">
               {unit ? `LOGIN — ${targetCompany.nome.toUpperCase()}` : `LOGIN — ${targetCompany.nome.toUpperCase()}`}
             </h1>
 
             {unit && (
-              <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-bold shadow-sm">
-                <MapPin className="w-3.5 h-3.5 text-purple-400" />
-                <span>Unidade: <strong className="text-white font-extrabold">{unit.nome}</strong></span>
+              <div className="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-purple-50 border border-purple-300 text-purple-800 text-sm font-semibold">
+                <MapPin className="w-3.5 h-3.5 text-purple-800" />
+                <span>Unidade: <strong className="text-ink font-semibold">{unit.nome}</strong></span>
               </div>
             )}
 
-            <p className="text-xs text-slate-400 mt-2">
+            <p className="text-sm text-ink-2 mt-2">
               {view === 'login' && (unit ? `Ambiente de acesso: Unidade ${unit.nome}` : "Acesso exclusivo para colaboradores e extensionistas")}
               {view === 'forgot_password' && "Informe seu e-mail para receber um link de redefinição"}
               {view === 'force_update' && "Primeiro acesso: Atualização de senha obrigatória"}
@@ -395,26 +388,26 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
         {/* Mensagens de Feedback */}
         {errorMessage && (
-          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex flex-col gap-2 animate-shake">
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm flex flex-col gap-2 animate-shake">
             <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-800 mt-0.5" />
               <span className="font-medium">{errorMessage}</span>
             </div>
             {onBackToCompanySelect && errorMessage.includes('não possui acesso') && (
               <button
                 type="button"
                 onClick={onBackToCompanySelect}
-                className="mt-1 text-xs font-bold text-sky-400 hover:text-sky-300 underline self-start pl-6 cursor-pointer"
+                className="mt-1 text-sm font-semibold text-accent hover:text-accent-strong underline self-start pl-6 cursor-pointer"
               >
-                ← Voltar para seleção de empresa
+                Voltar para seleção de empresa
               </button>
             )}
           </div>
         )}
         
         {successMessage && (
-          <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs flex items-start gap-2.5 animate-fade-in">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-sm flex items-start gap-2.5 animate-fade-in">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-800 mt-0.5" />
             <span>{successMessage}</span>
           </div>
         )}
@@ -423,11 +416,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
         {view === 'login' && (
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="block text-sm font-semibold text-ink-2">
                 E-mail de Acesso
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
                 <input
                   type="email"
                   required
@@ -435,26 +428,26 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   placeholder="seu.email@empresa.com.br"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-transparent transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+                <label className="block text-sm font-semibold text-ink-2">
                   Senha
                 </label>
                 <button
                   type="button"
                   onClick={() => setView('forgot_password')}
-                  className="text-[11px] font-semibold text-sky-400 hover:text-sky-300 transition-colors"
+                  className="text-xs font-semibold text-accent hover:text-accent-strong transition-colors"
                 >
                   Esqueceu a senha?
                 </button>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -462,16 +455,16 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   placeholder="Digite sua senha..."
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-11 py-2.5 text-xs rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-11 py-2.5 text-sm rounded-xl bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-transparent transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-2 hover:text-ink p-2.5 rounded-lg hover:bg-sunken transition-colors"
                   title={showPassword ? 'Ocultar senha' : 'Visualizar senha'}
                   tabIndex={-1}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4 text-sky-400" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff className="w-4 h-4 text-accent" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -479,7 +472,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-xs font-bold text-white bg-gradient-to-r ${targetCompany.buttonGradient} ${targetCompany.buttonHoverGradient} border border-white/20 shadow-lg shadow-black/40 transition-all transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 disabled:opacity-50 mt-2 cursor-pointer`}
+              className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white bg-accent ${targetCompany.buttonGradient} ${targetCompany.buttonHoverGradient} border border-white/20 transition-all disabled:opacity-50 mt-2 cursor-pointer`}
             >
               {isLoading ? (
                 <>
@@ -496,18 +489,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
         {view === 'forgot_password' && (
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="block text-sm font-semibold text-ink-2">
                 E-mail Cadastrado
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
                 <input
                   type="email"
                   required
                   placeholder="seu.email@empresa.com.br"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-transparent transition-all"
                 />
               </div>
             </div>
@@ -515,7 +508,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-xs font-bold text-white bg-gradient-to-r ${targetCompany.buttonGradient} ${targetCompany.buttonHoverGradient} border border-white/20 shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 disabled:opacity-50 mt-2 cursor-pointer`}
+              className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white bg-accent ${targetCompany.buttonGradient} ${targetCompany.buttonHoverGradient} border border-white/20 transition-all disabled:opacity-50 mt-2 cursor-pointer`}
             >
               {isLoading ? (
                 <>
@@ -530,7 +523,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="button"
               onClick={resetState}
-              className="w-full flex items-center justify-center gap-2 py-3 text-xs font-bold text-slate-300 hover:text-white transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center gap-2 py-3 text-sm font-semibold text-ink-2 hover:text-ink transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>VOLTAR AO LOGIN</span>
@@ -541,51 +534,51 @@ export const LoginView: React.FC<LoginViewProps> = ({
         {(view === 'force_update' || view === 'reset_password') && (
           <form onSubmit={handleUpdatePassword} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="block text-sm font-semibold text-ink-2">
                 Nova Senha
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
                 <input
                   type={showNewPassword ? 'text' : 'password'}
                   required
                   placeholder="Mínimo de 6 caracteres"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full pl-10 pr-11 py-2.5 text-xs rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-11 py-2.5 text-sm rounded-xl bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-transparent transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-2 hover:text-ink p-2.5 rounded-lg hover:bg-sunken transition-colors"
                   tabIndex={-1}
                 >
-                  {showNewPassword ? <EyeOff className="w-4 h-4 text-sky-400" /> : <Eye className="w-4 h-4" />}
+                  {showNewPassword ? <EyeOff className="w-4 h-4 text-accent" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              <label className="block text-sm font-semibold text-ink-2">
                 Confirmar Nova Senha
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Lock className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   required
                   placeholder="Repita a nova senha"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full pl-10 pr-11 py-2.5 text-xs rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  className="w-full pl-10 pr-11 py-2.5 text-sm rounded-xl bg-surface border border-line-strong text-ink placeholder-ink-3 focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-transparent transition-all"
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-ink-2 hover:text-ink p-2.5 rounded-lg hover:bg-sunken transition-colors"
                   tabIndex={-1}
                 >
-                  {showConfirmPassword ? <EyeOff className="w-4 h-4 text-sky-400" /> : <Eye className="w-4 h-4" />}
+                  {showConfirmPassword ? <EyeOff className="w-4 h-4 text-accent" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
@@ -593,7 +586,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className={`w-full flex items-center justify-center gap-2 py-3 rounded-2xl text-xs font-bold text-white bg-gradient-to-r ${targetCompany.buttonGradient} ${targetCompany.buttonHoverGradient} border border-white/20 shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 disabled:opacity-50 mt-2 cursor-pointer`}
+              className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-sm font-semibold text-white bg-accent ${targetCompany.buttonGradient} ${targetCompany.buttonHoverGradient} border border-white/20 transition-all disabled:opacity-50 mt-2 cursor-pointer`}
             >
               {isLoading ? (
                 <>
@@ -608,12 +601,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
         )}
 
         {/* Rodapé Seguro */}
-        <div className="pt-4 border-t border-slate-800/80 text-center space-y-2">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+        <div className="pt-4 border-t border-line text-center space-y-2">
+          <div className="flex items-center justify-center gap-1.5 text-xs text-ink-2">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-800" />
             <span>Autenticação Segura via Supabase Auth</span>
           </div>
-          <p className="text-[10px] text-slate-500 leading-relaxed">
+          <p className="text-xs text-ink-3 leading-relaxed">
             Usuários e permissões gerenciados por empresa. Cadastro público desabilitado.
           </p>
         </div>
@@ -621,7 +614,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       </div>
 
       {/* Assinatura Dinâmica da Empresa */}
-      <footer className="mt-8 text-center text-xs text-slate-600">
+      <footer className="mt-8 text-center text-sm text-ink-3">
         {targetCompany.nome} © 2026 • Gestão de Ambiência e Setup de Granjas
       </footer>
 

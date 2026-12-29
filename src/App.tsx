@@ -197,6 +197,12 @@ const AppMain: React.FC<{
     return produtores.filter(p => p.nome.toLowerCase().includes(q));
   }, [produtores, searchQuery]);
 
+  // Estatísticas consolidadas de status dos setups dos produtores
+  // (fica antes do retorno antecipado abaixo: o React exige a mesma ordem de hooks em toda renderização)
+  const setupStats = useMemo(() => {
+    return calculateProdutoresSetupStats(produtores, aviarios);
+  }, [produtores, aviarios]);
+
   // Se o usuário solicitou trocar de empresa através do Header, exibe o seletor com as empresas autorizadas
   if (isSelectorViewActive) {
     return (
@@ -212,23 +218,19 @@ const AppMain: React.FC<{
     );
   }
 
-  // Estatísticas consolidadas de status dos setups dos produtores
-  const setupStats = useMemo(() => {
-    return calculateProdutoresSetupStats(produtores, aviarios);
-  }, [produtores, aviarios]);
-
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-sky-500 selection:text-white">
+    <div
+      className="min-h-screen bg-canvas text-ink flex flex-col font-sans pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0 lg:pl-64"
+      style={{ '--company-accent': currentCompany.cor_primaria } as React.CSSProperties}
+    >
       
-      {/* Top Header com Logo Oficial da Empresa Ativa, Switcher, Busca e Perfil */}
+      {/* Navegação: menu lateral (computador), barra superior e barra inferior (celular) */}
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenImportModal={() => setIsImportModalOpen(true)}
         onOpenTutorial={() => setIsTutorialOpen(true)}
         onOpenCompanySelector={() => setIsSelectorViewActive(true)}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
         totalProdutores={produtores.length}
         totalAviarios={aviarios.length}
         produtoresComSetup={setupStats.produtoresComSetup}
@@ -247,21 +249,21 @@ const AppMain: React.FC<{
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
         
         {/* Banner de Erro de Conexão se houver */}
         {loadError && (
-          <div className="mb-6 p-4 rounded-2xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs flex items-center justify-between gap-3 shadow-lg">
+          <div className="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-800 text-sm flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
+              <AlertCircle className="w-5 h-5 text-rose-800 shrink-0" />
               <div>
-                <p className="font-bold text-rose-200">Erro na Conexão com Supabase</p>
+                <p className="font-semibold text-rose-800">Erro na Conexão com Supabase</p>
                 <p>{loadError}</p>
               </div>
             </div>
             <button
               onClick={() => loadData(currentCompany.id, currentCompany.slug === 'levo' ? currentUnit?.id : null)}
-              className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold text-sm flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Tentar Novamente
             </button>
@@ -270,35 +272,35 @@ const AppMain: React.FC<{
 
         {isLoading ? (
           <div className="py-24 text-center space-y-4">
-            <RefreshCw className="w-10 h-10 text-sky-400 animate-spin mx-auto" />
-            <p className="text-sm font-semibold text-slate-300">
+            <RefreshCw className="w-10 h-10 text-accent animate-spin mx-auto" />
+            <p className="text-sm font-semibold text-ink-2">
               Carregando dados da {currentCompany.nome}{currentUnit ? ` (${currentUnit.nome})` : ''}...
             </p>
           </div>
         ) : produtores.length === 0 ? (
           /* Estado Vazio Limpo Escopado à Empresa Ativa */
-          <div className="py-16 text-center space-y-3 max-w-xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-xl">
-            <Home className="w-12 h-12 text-slate-600 mx-auto" />
-            <h2 className="text-lg font-bold text-white">
+          <div className="py-16 text-center space-y-3 max-w-xl mx-auto bg-surface border border-line rounded-xl p-8">
+            <Home className="w-12 h-12 text-ink-3 mx-auto" />
+            <h2 className="text-lg font-semibold text-ink">
               Nenhum produtor cadastrado em {currentCompany.nome}
               {currentUnit ? ` — Unidade ${currentUnit.nome}` : ''}
             </h2>
-            <p className="text-xs text-slate-400">
-              Baixe a planilha padrão oficial, preencha os dados e utilize o botão <strong className="text-sky-400">IMPORTAR PLANILHA</strong>.
+            <p className="text-sm text-ink-2">
+              Baixe a planilha padrão oficial, preencha os dados e utilize o botão <strong className="text-accent">Importar planilha</strong>.
             </p>
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <a
                 href="/MODELO_IMPORTACAO_FICHAS_SETUP.xlsx"
                 download="MODELO_IMPORTACAO_FICHAS_SETUP.xlsx"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 hover:text-white border border-sky-500/30 text-xs font-bold transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-soft hover:bg-accent-soft text-accent hover:text-ink border border-accent/30 text-sm font-semibold transition-all cursor-pointer"
               >
                 <span>Baixar Planilha Padrão (.xlsx)</span>
               </a>
               <button
                 onClick={() => setIsTutorialOpen(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sunken hover:bg-line text-ink-2 hover:text-ink border border-line text-sm font-semibold transition-all cursor-pointer"
               >
-                <BookOpen className="w-4 h-4 text-sky-400" />
+                <BookOpen className="w-4 h-4 text-accent" />
                 <span>Ver Tutorial da Plataforma</span>
               </button>
             </div>
@@ -332,10 +334,10 @@ const AppMain: React.FC<{
                     userProfile={effectiveProfile}
                   />
                 ) : (
-                  <div className="bg-slate-900 border border-slate-800 rounded-3xl p-12 text-center text-slate-400 space-y-3">
-                    <Home className="w-10 h-10 text-slate-600 mx-auto" />
+                  <div className="bg-surface border border-line rounded-xl p-12 text-center text-ink-2 space-y-3">
+                    <Home className="w-10 h-10 text-ink-3 mx-auto" />
                     <p className="text-sm font-semibold">Nenhum aviário selecionado.</p>
-                    <p className="text-xs text-slate-500">Selecione um aviário no filtro acima para visualizar a Ficha Técnica.</p>
+                    <p className="text-sm text-ink-3">Selecione um aviário no filtro acima para visualizar a Ficha Técnica.</p>
                   </div>
                 )}
               </div>
@@ -382,10 +384,10 @@ const AppMain: React.FC<{
       </main>
 
       {/* Rodapé Dinâmico com Indicador da Empresa Ativa */}
-      <footer className="no-print bg-slate-900/80 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+      <footer className="no-print bg-surface border-t border-line py-4 text-center text-sm text-ink-3">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-2">
           <span>{currentCompany.nome}{currentUnit ? ` • Unidade ${currentUnit.nome}` : ''} © 2026 • Ficha Cadastral e Setup de Granjas</span>
-          <div className="flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-800 font-semibold">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Supabase Conectado ({produtores.length} produtores / {aviarios.length} aviários sincronizados)</span>
           </div>
@@ -615,9 +617,9 @@ export const App: React.FC = () => {
   // 1. Tela de Carregamento da Autenticação
   if (isAuthChecking) {
     return (
-      <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center space-y-4">
-        <RefreshCw className="w-8 h-8 text-sky-400 animate-spin" />
-        <p className="text-xs font-semibold text-slate-400">Verificando sessão segura...</p>
+      <div className="min-h-screen bg-canvas text-ink flex flex-col items-center justify-center space-y-4">
+        <RefreshCw className="w-8 h-8 text-accent animate-spin" />
+        <p className="text-sm font-semibold text-ink-2">Verificando sessão segura...</p>
       </div>
     );
   }
@@ -706,21 +708,18 @@ export const App: React.FC = () => {
                           findCompany(localStorage.getItem('active_company_id'));
 
     return (
-      <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center relative overflow-hidden z-[100]">
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950"></div>
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-blue-600/20 rounded-full blur-3xl"></div>
-        <div className="absolute -bottom-40 -right-40 w-96 h-96 bg-sky-500/20 rounded-full blur-3xl"></div>
+      <div className="min-h-screen bg-canvas flex flex-col items-center justify-center relative overflow-hidden z-[100]">
         
         {splashCompany ? (
           <CompanyLogo
             company={splashCompany}
             variant="card"
             className="h-20 w-auto"
-            containerClassName="rounded-3xl p-6 shadow-[0_0_80px_rgba(56,189,248,0.8)] border border-sky-400 z-10 animate-logo-transition"
+            containerClassName="rounded-3xl p-6 z-10 animate-logo-transition"
           />
         ) : (
-          <div className="w-24 h-24 rounded-3xl bg-slate-900/80 border border-slate-700/80 animate-pulse flex items-center justify-center">
-            <RefreshCw className="w-8 h-8 text-sky-400 animate-spin" />
+          <div className="w-24 h-24 rounded-xl bg-surface border border-line animate-pulse flex items-center justify-center">
+            <RefreshCw className="w-8 h-8 text-accent animate-spin" />
           </div>
         )}
       </div>
