@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 import { Aviario, Produtor, SetupAviario } from '../types/database';
 import { SETUP_FIELD_LABELS, checkAviarioSetupStatus } from './dataService';
+import { calcularTaxaRemocaoAr, tempoPlacaEmSegundos } from './setupCalc';
 
 type SetupField = keyof SetupAviario;
 type CellValue = string | number | null;
@@ -29,7 +30,7 @@ const UNIDADES: Partial<Record<SetupField, string>> = {
   iluminacao_triangulo: 'lux',
   lux_100: 'lux',
   tamanho_placa: 'm²',
-  tempo_molhar_placa: 'min',
+  tempo_molhar_placa: 's',
   altura_frente: 'm',
   altura_meio: 'm',
   altura_fundo: 'm',
@@ -44,7 +45,7 @@ const UNIDADES: Partial<Record<SetupField, string>> = {
 
 const CAMPOS_TEXTO: SetupField[] = ['entrada_ar_direito', 'entrada_ar_esquerdo', 'observacoes'];
 
-const COLUNAS_FIXAS = ['Produtor', 'Aviário', 'Data do setup', 'Último ajuste', 'Extensionista', 'Situação'];
+const COLUNAS_FIXAS = ['Produtor', 'Aviário', 'Data do setup', 'Último ajuste', 'Extensionista', 'Situação', 'Taxa de Remoção de Ar (s)', 'Avaliação da Taxa'];
 const COLUNAS_DATA = [2, 3];
 
 const SETUP_FIELDS = Object.keys(SETUP_FIELD_LABELS) as SetupField[];
@@ -93,6 +94,7 @@ export function buildRelatorioSetups(produtores: Produtor[], aviarios: Aviario[]
     .map(({ aviario, produtor }) => {
       const status = checkAviarioSetupStatus(aviario);
       const setup = Array.isArray(aviario.setup) ? aviario.setup[0] : aviario.setup;
+      const taxa = calcularTaxaRemocaoAr(setup);
       const situacao = !status.hasSetupRecord ? 'Sem setup' : status.isConcluido ? 'Concluído' : 'Incompleto';
 
       return [
@@ -102,8 +104,11 @@ export function buildRelatorioSetups(produtores: Produtor[], aviarios: Aviario[]
         toExcelDate(setup?.updated_at),
         aviario.tecnico?.nome || 'Sem extensionista',
         situacao,
+        taxa ? taxa.segundos : null,
+        taxa ? taxa.classificacao : null,
         ...SETUP_FIELDS.map(field => {
           if (field === 'fotos') return status.hasSetupRecord ? status.fotosCount : null;
+          if (field === 'tempo_molhar_placa') return tempoPlacaEmSegundos(setup?.[field]);
           return toCell(field, setup?.[field]);
         })
       ];

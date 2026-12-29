@@ -1,6 +1,7 @@
 import { Aviario, SetupAviario, Empresa } from '../types/database';
 import { CompanyThemeConfig } from '../config/companies';
 import { getAviarioFotos } from './dataService';
+import { calcularTaxaRemocaoAr, tempoPlacaEmSegundos, TAXA_REMOCAO_AR_IDEAL } from './setupCalc';
 
 function formatNum(val: number | null | undefined, unit: string = ''): string {
   if (val === null || val === undefined || isNaN(Number(val))) return '-';
@@ -29,6 +30,7 @@ export function generateFichaHtml(aviarios: Aviario[], company?: Empresa | Compa
   const pagesHtml = aviarios.map((aviario, index) => {
     const setup: Partial<SetupAviario> = aviario.setup || {};
     const fotos = getAviarioFotos(aviario.id, setup);
+    const taxa = calcularTaxaRemocaoAr(setup);
     const isLastAviario = index === aviarios.length - 1;
 
     // Chunks de até 4 fotos por folha para manter diagramação limpa
@@ -131,6 +133,10 @@ export function generateFichaHtml(aviarios: Aviario[], company?: Empresa | Compa
                   </tr>
                 </tbody>
               </table>
+              <div class="extra-row">
+                <div>Taxa de remoção de ar (ideal até ${TAXA_REMOCAO_AR_IDEAL} s):</div>
+                <div><strong style="color: ${!taxa ? '#334155' : taxa.isIdeal ? '#1d4ed8' : '#be123c'};">${taxa ? `${taxa.segundos} s - ${taxa.classificacao}` : '-'}</strong></div>
+              </div>
             </div>
 
             <!-- 3. Ventilação Entrada de Ar -->
@@ -235,7 +241,7 @@ export function generateFichaHtml(aviarios: Aviario[], company?: Empresa | Compa
                 </div>
                 <div class="mini-rows">
                   <div class="mini-row"><span class="lbl">Tamanho:</span> <strong>${formatNum(setup.tamanho_placa, 'm²')}</strong></div>
-                  <div class="mini-row"><span class="lbl">Tempo Molhar:</span> <strong>${formatNum(setup.tempo_molhar_placa, 'min')}</strong></div>
+                  <div class="mini-row"><span class="lbl">Tempo Molhar:</span> <strong>${formatNum(tempoPlacaEmSegundos(setup.tempo_molhar_placa), 's')}</strong></div>
                 </div>
               </div>
             </div>

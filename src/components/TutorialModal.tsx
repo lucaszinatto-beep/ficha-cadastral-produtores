@@ -186,13 +186,13 @@ export const TutorialModal: React.FC<TutorialModalProps> = ({
             <div className="bg-sunken p-3 rounded-lg border border-line">
               <span className="font-semibold text-accent block mb-1">🌀 Ventilação Total & Entradas</span>
               <p className="text-ink-2 leading-normal">
-                Velocidade do vento (m/s) em Lateral Direita, Meio, Lateral Esquerda e Lados 1 e 2.
+                Velocidade do vento (m/s) em Lateral Direita, Meio, Lateral Esquerda e Lados 1 e 2. A taxa de remoção de ar é calculada automaticamente (ideal até 45 s).
               </p>
             </div>
             <div className="bg-sunken p-3 rounded-lg border border-line">
               <span className="font-semibold text-accent block mb-1">💡 Iluminação & Placas</span>
               <p className="text-ink-2 leading-normal">
-                Níveis de Lux (Sob Lâmpada, Lateral, Triângulo) e área (m²) com tempo para molhar placa.
+                Níveis de Lux (Sob Lâmpada, Lateral, Triângulo) e área (m²) com tempo para molhar a placa, em segundos.
               </p>
             </div>
             <div className="bg-sunken p-3 rounded-lg border border-line">

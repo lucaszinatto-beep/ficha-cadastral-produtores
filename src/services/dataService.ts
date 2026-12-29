@@ -1143,7 +1143,7 @@ export const DEFAULT_SETUP_VALUES: Partial<SetupAviario> = {
 
   // Placa Evaporativa
   tamanho_placa: 1.8,
-  tempo_molhar_placa: 1.5,
+  tempo_molhar_placa: 90, // segundos
 
   // Dimensões do Galpão
   altura_frente: 2.8,

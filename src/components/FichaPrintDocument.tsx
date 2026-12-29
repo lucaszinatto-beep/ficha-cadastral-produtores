@@ -2,6 +2,7 @@ import React from 'react';
 import { Aviario, SetupAviario, Empresa } from '../types/database';
 import { CompanyThemeConfig } from '../config/companies';
 import { getAviarioFotos } from '../services/dataService';
+import { calcularTaxaRemocaoAr, tempoPlacaEmSegundos, TAXA_REMOCAO_AR_IDEAL } from '../services/setupCalc';
 
 interface FichaPrintDocumentProps {
   aviariosToPrint: Aviario[];
@@ -33,6 +34,7 @@ export const FichaPrintDocument: React.FC<FichaPrintDocumentProps> = ({ aviarios
     <div className="print-pages-wrapper bg-white text-slate-950 font-sans">
       {aviariosToPrint.map((aviario, index) => {
         const setup: Partial<SetupAviario> = aviario.setup || {};
+        const taxa = calcularTaxaRemocaoAr(setup);
         const fotos = getAviarioFotos(aviario.id, setup);
         const isLastAviario = index === aviariosToPrint.length - 1;
 
@@ -165,6 +167,12 @@ export const FichaPrintDocument: React.FC<FichaPrintDocumentProps> = ({ aviarios
                       </tr>
                     </tbody>
                   </table>
+                  <div className="p-1 bg-slate-50 border-t border-slate-200 flex justify-between text-[8.5px]">
+                    <span className="text-slate-600">Taxa de remoção de ar (ideal até {TAXA_REMOCAO_AR_IDEAL} s):</span>
+                    <strong className={!taxa ? '' : taxa.isIdeal ? 'text-blue-700' : 'text-rose-700'}>
+                      {taxa ? `${taxa.segundos} s - ${taxa.classificacao}` : '-'}
+                    </strong>
+                  </div>
                 </div>
 
                 {/* Ventilação Entrada de Ar (m/s) */}
@@ -303,7 +311,7 @@ export const FichaPrintDocument: React.FC<FichaPrintDocumentProps> = ({ aviarios
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-600">Tempo Molhar:</span>
-                        <strong className="font-mono">{formatNum(setup.tempo_molhar_placa, 'min')}</strong>
+                        <strong className="font-mono">{formatNum(tempoPlacaEmSegundos(setup.tempo_molhar_placa), 's')}</strong>
                       </div>
                     </div>
                   </div>

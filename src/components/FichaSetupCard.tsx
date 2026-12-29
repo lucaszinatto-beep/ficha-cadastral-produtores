@@ -13,6 +13,7 @@ import {
   SETUP_FIELD_LABELS
 } from '../services/dataService';
 
+import { calcularTaxaRemocaoAr, comTempoPlacaEmSegundos, TAXA_REMOCAO_AR_IDEAL } from '../services/setupCalc';
 import { useCompany } from '../context/CompanyContext';
 import { PrintSetupModal } from './PrintSetupModal';
 import { FichaHistoryModal } from './FichaHistoryModal';
@@ -130,7 +131,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
   };
 
   useEffect(() => {
-    setFormData(aviario.setup || {});
+    setFormData(comTempoPlacaEmSegundos(aviario.setup));
     setSelectedTecnicoId(aviario.tecnico_id || '');
     const currentFotos = getAviarioFotos(aviario.id, aviario.setup);
     setFotos(currentFotos);
@@ -288,7 +289,10 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
     }
   };
 
-  const setup = isEditing ? formData : (aviario.setup || {});
+  const setup = isEditing ? formData : comTempoPlacaEmSegundos(aviario.setup);
+
+  // Calculada na hora, inclusive durante a edição (não é gravada no banco)
+  const taxaRemocaoAr = calcularTaxaRemocaoAr(setup);
 
   // Campo numérico: leitura (valor + unidade) ou edição (alvo de toque de 44px)
   const renderCell = (field: keyof SetupAviario, unit: string = '', placeholder: string = '-') => {
@@ -566,6 +570,22 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
             {renderRow('Meio', 'ventilacao_meio', 'm/s')}
             {renderRow('Lateral esquerda', 'ventilacao_esq', 'm/s')}
             {renderRow('Média de vento', 'ventilacao_media', 'm/s', true)}
+            <div className={`flex items-center justify-between gap-4 min-h-14 px-4 py-2 ${
+              !taxaRemocaoAr ? '' : taxaRemocaoAr.isIdeal ? 'bg-blue-50' : 'bg-rose-50'
+            }`}>
+              <span>
+                <span className="block text-sm font-semibold text-ink">Taxa de remoção de ar</span>
+                <span className="block text-xs text-ink-2">Comprimento ÷ média de vento • ideal até {TAXA_REMOCAO_AR_IDEAL} s</span>
+              </span>
+              {taxaRemocaoAr ? (
+                <span className={`text-right shrink-0 ${taxaRemocaoAr.isIdeal ? 'text-blue-800' : 'text-rose-800'}`}>
+                  <span className="block text-base font-bold tabular-nums">{taxaRemocaoAr.segundos} s</span>
+                  <span className="block text-xs font-semibold">{taxaRemocaoAr.classificacao}</span>
+                </span>
+              ) : (
+                <span className="text-sm text-ink-3">-</span>
+              )}
+            </div>
           </SetupSection>
 
           {/* 3. VENTILAÇÃO ENTRADA DE AR */}
@@ -608,7 +628,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
           {/* 6. PLACA EVAPORATIVA */}
           <SetupSection icon={Layers} title="Placa evaporativa">
             {renderRow('Tamanho', 'tamanho_placa', 'm²')}
-            {renderRow('Tempo p/ molhar', 'tempo_molhar_placa', 'min')}
+            {renderRow('Tempo p/ molhar', 'tempo_molhar_placa', 's')}
           </SetupSection>
 
           {/* 7. DIMENSÕES DO GALPÃO */}
@@ -818,7 +838,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setFormData(aviario.setup || {});
+                  setFormData(comTempoPlacaEmSegundos(aviario.setup));
                   setFotos(getAviarioFotos(aviario.id, aviario.setup));
                   setValidationError(null);
                   setIsEditing(false);
@@ -916,7 +936,7 @@ export const FichaSetupCard: React.FC<FichaSetupCardProps> = ({
               <div>• Ventilação: 6 exaustores | 2.5 m/s</div>
               <div>• Entrada de Ar: 4.0 m/s (P1, P2, P3)</div>
               <div>• Iluminação: Lux 100% (25 lux)</div>
-              <div>• Placa: 1.80m | Tempo: 1.5 min</div>
+              <div>• Placa: 1.80m | Tempo: 90 s</div>
               <div>• Galpão: 150m x 14m x 2.80m</div>
               <div>• Alarmes: Todos ativos e funcionando</div>
             </div>
